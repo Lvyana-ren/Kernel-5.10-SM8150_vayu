@@ -32,8 +32,10 @@
 #include <linux/init.h>
 
 #include <linux/notifier.h>
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
+#ifdef CONFIG_MSM_DRM_NOTIFY
 #include <linux/msm_drm_notify.h>
+#endif
 #endif
 
 #include <linux/fb.h>
