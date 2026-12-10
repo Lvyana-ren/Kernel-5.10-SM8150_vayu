@@ -1,6 +1,6 @@
 config XIAOMI_KEYBOARD
 	bool "xiaomi keyboard control-driver"
-	depends on INPUT
+	depends on INPUT && FB
 	default n
 	help
 	  Say Y here, compile xiaomi keyboard control driver.
