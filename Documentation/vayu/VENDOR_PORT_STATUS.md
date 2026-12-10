@@ -54,14 +54,16 @@ Also staged QTI run-queue statistics (`QCOM_RUN_QUEUE_STATS`) with its header an
 
 1. **KGSL / Adreno 640** — staged the complete 132-file KGSL tree from a Linux 5.10.226 OnePlus SM8450 source, including explicit A640 support. Added QCOM ARM SMMU/io-pgtable helpers, SCM aperture APIs, Kconfig/Kbuild wiring and KGSL-compatible GPU/GMU DT match strings. QCOM GPU branch retention flag writes are implemented for SM8150 GPUCC but need hardware validation; secure dma-buf VMID validation is unavailable and A640 firmware binaries are not included. KGSL is not enabled in defconfig and has not been built or boot-tested. Xen branch `Xen` remains the Vayu-specific tuning reference.
 2. **LN8000 charger driver** — Xen's Vayu defconfig mentions `CONFIG_CHARGER_LN8000`, but the Xen branch's `drivers/power/supply/Kconfig` and Makefile do not expose a matching implementation. No driver is fabricated or imported from another repository.
-3. **Audio techpack** — Xen has a Qualcomm `techpack/audio` implementation and MIUS include path; ACK target has no corresponding techpack tree. A full audio techpack port is separate work, not a few codec files.
-4. **Camera / vendor display stack** — Vayu camera/display DTS is staged, but the matching Qualcomm camera and SDE vendor implementation has not yet been ported. The ACK DRM MSM driver is not assumed to be a drop-in replacement for the Xen vendor stack.
-5. **QTI RPMh API / System PM and legacy MSM bus scaling** — ACK has its own RPMh implementation. The Xen vendor API and legacy bus-scaling subsystem need interface mapping rather than direct replacement.
-6. **Final Vayu defconfig** — the Xen 4.14 `vayu_defconfig` is a reference only. It must not be copied wholesale over the ACK 5.10 GKI configuration. Vendor symbols should be enabled incrementally after successful compilation.
+3. **Xiaomi charge policy / USB-PD stack** — `cp_qc30`, `pd_policy_manager`, `xiaomi,cp-qc30` and `xiaomi,usbpd-pm` are still not ported. The vayu donor code depends on Qualcomm `pmic-voter` APIs (`find_votable`, `vote`, `get_effective_result`) which are not yet confirmed in ACK 5.10. Do not enable the charge-policy DTS nodes as proof of working fast charging.
+4. **Audio techpack** — Xen has a Qualcomm `techpack/audio` implementation and MIUS include path; ACK target has no corresponding techpack tree. A full audio techpack port is separate work, not a few codec files.
+5. **Camera / vendor display stack** — Vayu camera/display DTS is staged, but the matching Qualcomm camera and SDE vendor implementation has not yet been ported. The ACK DRM MSM driver is not assumed to be a drop-in replacement for the Xen vendor stack.
+6. **QTI RPMh API / System PM and legacy MSM bus scaling** — ACK has its own RPMh implementation. The Xen vendor API and legacy bus-scaling subsystem need interface mapping rather than direct replacement.
+7. **Final Vayu defconfig** — the Xen 4.14 `vayu_defconfig` is a reference only. It must not be copied wholesale over the ACK 5.10 GKI configuration. Vendor symbols should be enabled incrementally after successful compilation.
 
 ## Validation status
 
 - Source files copied from the named Xen branch: yes
+- LN8000 and BQ2597x charger source staged from a separate vayu donor: yes; compile/runtime validation pending
 - Kconfig / Makefile integration for staged groups: partial, see tables above
 - ACK 5.10 build: **not run**
 - DTB / overlay compilation: **not run**
