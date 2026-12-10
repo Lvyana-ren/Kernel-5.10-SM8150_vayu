@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0
+menu "Xiaomi / TI fast-charge IC support"
+
+config CHARGER_LN8000
+	tristate "Lion Semiconductor LN8000 charge pump"
+	depends on I2C && POWER_SUPPLY
+	select REGMAP_I2C
+	help
+	  Enable the Xiaomi downstream driver for the Lion Semiconductor LN8000
+	  2:1 charge-pump IC. Keep disabled until the vayu device-tree resources
+	  and the driver have been validated on the target kernel.
+
+config BQ2597X_CHARGE_PUMP
+	tristate "TI BQ2597x charge-pump driver"
+	depends on I2C && POWER_SUPPLY
+	help
+	  Enable the Xiaomi downstream BQ2597x charge-pump driver. This driver
+	  is staged independently from QC30 and USB-PD policy integration.
+
+endmenu
