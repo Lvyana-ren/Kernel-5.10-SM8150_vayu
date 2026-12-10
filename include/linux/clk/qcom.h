@@ -24,10 +24,7 @@ enum branch_mem_flags {
  * the controller's default clock behavior. Implement real retention
  * support when the QCOM clk-branch API is ported.
  */
-static inline int qcom_clk_set_flags(struct clk *clk, unsigned long flags)
-{
-	return 0;
-}
+int qcom_clk_set_flags(struct clk *clk, unsigned long flags);
 
 static inline void qcom_clk_dump(struct clk *clk, struct regulator *regulator,
 				 bool calltrace)
