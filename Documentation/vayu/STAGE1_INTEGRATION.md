@@ -1,0 +1,85 @@
+# Xen Zerion vayu — Stage 1 integration
+
+Target branch: `5.10-vayu-xiaomi-port`  
+Staging branch: `zerion-stage1-config`  
+Base: ACK Linux 5.10.272  
+Hardware reference: Xen-Kernel branch `Xen` (vayu / SM8150)
+
+## Scope
+
+This change stages a device configuration fragment only. It does not replace the generic ACK `defconfig`, does not copy the 4.14 Xen defconfig wholesale, and does not claim that the kernel is boot-ready.
+
+The target generic defconfig already has the following SM8150 foundations enabled:
+
+- `CONFIG_ARCH_QCOM=y`
+- `CONFIG_ARM_QCOM_CPUFREQ_HW=y`
+- `CONFIG_SPMI=y`
+- `CONFIG_QCOM_RPMH=y`
+- `CONFIG_QCOM_RPMHPD=y`
+- `CONFIG_QCOM_QFPROM=y`
+- `CONFIG_SM_GCC_8150=y`
+- `CONFIG_SM_GPUCC_8150=y`
+- `CONFIG_SCSI_UFSHCD=y`
+- `CONFIG_SCSI_UFSHCD_PLATFORM=y`
+- `CONFIG_REGULATOR_QCOM_RPMH=y`
+- `CONFIG_REGULATOR_QCOM_SPMI=y`
+
+The actual gaps found in the generic defconfig are that Qualcomm SPMI PMIC Arbiter is not explicitly enabled, Qualcomm Command DB is not enabled, and Qualcomm UFS support is modular (`m`) rather than built-in. The Xen vayu defconfig uses SPMI PMIC Arbiter, Command DB, built-in UFS Qualcomm support, and the PMIC5/SOC BCL sensors.
+
+## Fragment
+
+Use `arch/arm64/configs/vayu_zerion_stage1.fragment` as a merge fragment. From the kernel root:
+
+```sh
+ARCH=arm64 scripts/kconfig/merge_config.sh \
+  arch/arm64/configs/defconfig \
+  arch/arm64/configs/vayu_zerion_stage1.fragment
+
+make ARCH=arm64 olddefconfig
+```
+
+Then inspect the resolved values, not just the fragment:
+
+```sh
+grep -E 'CONFIG_(SPMI|SPMI_MSM_PMIC_ARB|OF_RESERVED_MEM|QCOM_COMMAND_DB|QCOM_RPMH|QCOM_RPMHPD|QTI_BCL|SCSI_UFS|REGULATOR_QCOM)' .config
+```
+
+Important Kconfig dependencies:
+
+- `SPMI_MSM_PMIC_ARB` is inside the `SPMI` menu and requires `ARCH_QCOM` (or `COMPILE_TEST`) and `HAS_IOMEM`.
+- `QCOM_COMMAND_DB` requires `ARCH_QCOM` (or `COMPILE_TEST`) and `OF_RESERVED_MEM`.
+- `QCOM_RPMHPD` requires both `QCOM_RPMH` and `QCOM_COMMAND_DB`.
+- `QTI_BCL_PMIC5` requires `SPMI` and `THERMAL_OF`; `QTI_BCL_SOC_DRIVER` requires `THERMAL_OF`.
+- `SCSI_UFS_QCOM` must resolve with `SCSI_UFSHCD_PLATFORM` and `ARCH_QCOM`.
+
+If any requested symbol resolves to `n), inspect its dependency chain in the target branch before adding more symbols. Do not force a symbol through Kconfig `select` hacks.
+
+## KGSL / Adreno 640 gate
+
+KGSL is intentionally not enabled by this fragment.
+
+The target already contains the staged 5.10 KGSL port documented in:
+
+- `Documentation/vayu/KGSL_A640_PORT_AUDIT.md`
+- `Documentation/vayu/KGSL_A640_PORT_STATUS.md`
+
+Those notes explicitly record that the source was imported and wired but no kernel build, DTB/DTBO build, device boot, or GPU runtime test has been completed. Enable `CONFIG_QCOM_KGSL` only after the first build and dependency audit pass. The target Kconfig requires `ARCH_QCOM`, `IOMMU_SUPPORT`, and `QCOM_QFPROM`; the runtime gate additionally includes the SM8150 GPU/GMU clocks, OPPs, power domains, IOMMU stream IDs, interconnect, firmware, and vendor KGSL userspace ABI.
+
+Do not import the Xen 4.14 KGSL wholesale over the existing 5.10 KGSL tree. Xen is the vayu hardware/tuning reference; the 5.10 OnePlus SM8450-derived tree remains the code baseline for KGSL.
+
+## Findings deliberately not changed yet
+
+1. `drivers/clk/qcom/Kconfig` has `SM_VIDEOCC_8150` selecting `SDM_GCC_8150`, while no definition of `SDM_GCC_8150` was found in this branch. This needs a separate Kconfig/build check before changing it.
+2. The vayu DTS currently includes 5160 mAh NVT and Sunwoda battery profiles. Do not relabel these as 6000 mAh. A correct 6000 mAh profile needs cell-specific FCC, resistance, temperature and identification data.
+3. DTS nodes for BQ25970, LN8000, Xiaomi QC30, Xiaomi USBPD, OneWire and DS28E16 do not prove that matching drivers are present or functional. Audit each compatible against a driver OF/I2C match table and Kbuild before porting.
+4. No charging, fuel-gauge, touch, fingerprint, NFC or audio driver was added by this stage.
+
+## Validation state
+
+- Repository files staged on an isolated branch: yes.
+- Kconfig fragment merged with `olddefconfig`: not run (requires a kernel build environment).
+- Kernel build: not run.
+- DTB/DTBO build: not run.
+- Device boot / hardware test: not run.
+
+This branch is a conservative configuration staging point, not a tested kernel release.
