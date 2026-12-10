@@ -27,7 +27,6 @@
 #include <linux/mutex.h>
 #include <linux/thermal.h>
 
-#include "../thermal_core.h"
 
 #define BCL_DRIVER_NAME       "bcl_pmic5"
 #define BCL_MONITOR_EN        0x46
@@ -269,50 +268,6 @@ bcl_read_exit:
 	return ret;
 }
 
-static int bcl_get_vbat_trip(void *data, int type, int *trip)
-{
-	int ret = 0;
-	unsigned int val = 0;
-	struct bcl_peripheral_data *bat_data =
-		(struct bcl_peripheral_data *)data;
-	int16_t addr;
-
-	*trip = 0;
-	switch (bat_data->type) {
-	case BCL_VBAT_LVL0:
-		addr = BCL_VBAT_ADC_LOW;
-		break;
-	case BCL_VBAT_LVL1:
-		addr = BCL_VBAT_COMP_LOW;
-		break;
-	case BCL_VBAT_LVL2:
-		addr = BCL_VBAT_COMP_TLOW;
-		break;
-	default:
-		return -ENODEV;
-	}
-
-	ret = bcl_read_register(bat_data->dev, addr, &val);
-	if (ret)
-		return ret;
-
-	if (addr == BCL_VBAT_ADC_LOW) {
-		*trip = val;
-		convert_adc_to_vbat_thresh_val(trip);
-		pr_debug("vbat trip: %d mV ADC:0x%02x\n", *trip, val);
-	} else {
-		*trip = 2250 + val * 25;
-		if (*trip > BCL_VBAT_MAX_MV)
-			*trip = BCL_VBAT_MAX_MV;
-		pr_debug("vbat-%s-low trip: %d mV ADC:0x%02x\n",
-				(addr == BCL_VBAT_COMP_LOW) ?
-				"too" : "critical",
-				*trip, val);
-	}
-
-	return 0;
-}
-
 static int bcl_set_vbat(void *data, int low, int high)
 {
 	struct bcl_peripheral_data *bat_data =
@@ -442,8 +397,9 @@ static irqreturn_t bcl_handle_irq(int irq, void *data)
 		pr_debug("Irq:%d triggered for bcl type:%s. status:%u\n",
 			irq, bcl_int_names[perph_data->type],
 			irq_status);
-		of_thermal_handle_trip_temp(perph_data->tz_dev,
-				perph_data->status_bit_idx);
+		/* Re-read the sensor and evaluate DT trip points. */
+		thermal_zone_device_update(perph_data->tz_dev,
+				THERMAL_EVENT_UNSPECIFIED);
 	}
 
 	return IRQ_HANDLED;
