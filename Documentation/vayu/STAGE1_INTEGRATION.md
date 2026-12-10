@@ -69,10 +69,12 @@ Do not import the Xen 4.14 KGSL wholesale over the existing 5.10 KGSL tree. Xen 
 
 ## Findings deliberately not changed yet
 
-1. `drivers/clk/qcom/Kconfig` has `SM_VIDEOCC_8150` selecting `SDM_GCC_8150`, while no definition of `SDM_GCC_8150` was found in this branch. This needs a separate Kconfig/build check before changing it.
-2. The vayu DTS currently includes 5160 mAh NVT and Sunwoda battery profiles. Do not relabel these as 6000 mAh. A correct 6000 mAh profile needs cell-specific FCC, resistance, temperature and identification data.
-3. DTS nodes for BQ25970, LN8000, Xiaomi QC30, Xiaomi USBPD, OneWire and DS28E16 do not prove that matching drivers are present or functional. Audit each compatible against a driver OF/I2C match table and Kbuild before porting.
-4. No charging, fuel-gauge, touch, fingerprint, NFC or audio driver was added by this stage.
+1. `SM_VIDEOCC_8150` and `SM_VIDEOCC_8250` selected nonexistent `SDM_GCC_8150` / `SDM_GCC_8250` symbols. The staging branch corrects these to the defined `SM_GCC_8150` / `SM_GCC_8250` symbols. Confirm with `olddefconfig` and a full build.
+2. The target already contains Xiaomi downstream LN8000 and BQ2597x charger sources, headers, TI subdirectory Kconfig entries, and Makefile wiring. Their symbols (`CHARGER_LN8000`, `BQ2597X_CHARGE_PUMP`) remain disabled pending build/runtime validation. The LN8000 driver matches `lionsemi,ln8000`; BQ2597x matches `ti,bq2597x-standalone/master/slave`.
+3. Xen branch `Xen` additionally contains `cp_qc30.c/.h`, Maxim DS28E16 and GPIO OneWire sources. These are not yet integrated into target 5.10. Port only after reviewing API dependencies and the hard-coded authentication material in the DS28E16 donor; do not copy credentials/secrets blindly.
+4. The vayu DTS currently includes 5160 mAh NVT and Sunwoda battery profiles. Do not relabel these as 6000 mAh. A correct 6000 mAh profile needs cell-specific FCC, resistance, temperature and identification data.
+5. DTS nodes for Xiaomi USBPD, OneWire and DS28E16 do not prove that matching drivers are present or functional. Audit each compatible against driver match tables, Kconfig and Kbuild before enabling.
+6. No validated fuel-gauge, touchscreen, fingerprint, NFC or audio integration is claimed by this stage.
 
 ## Validation state
 
