@@ -29,9 +29,7 @@
 
 
 #ifdef CONFIG_HAS_EARLYSUSPEND
-#ifdef CONFIG_HAS_EARLYSUSPEND
 #include <linux/earlysuspend.h>
-#endif
 #endif
 
 #include "nt36xxx_mem_map.h"
