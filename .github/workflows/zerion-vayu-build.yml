@@ -68,7 +68,7 @@ jobs:
         run: |
           set -o pipefail
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb 2>&1 | tee vayu-dtb-build.log
+            qcom/sm8150-xiaomi.dtb 2>&1 | tee vayu-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
 
       - name: Build Xiaomi charger driver directory
