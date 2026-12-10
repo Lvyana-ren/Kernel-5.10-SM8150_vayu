@@ -684,7 +684,7 @@ out:
 static int xiaomi_keyboard_remove(struct platform_device *pdev)
 {
 	MI_KB_INFO("enter\n");
-	msm_drm_unregister_client(&mdata->drm_notif);
+	fb_unregister_client(&mdata->drm_notif);
 	destroy_workqueue(mdata->event_wq);
 	xiaomi_keyboard_gpio_deconfig(mdata->pdata);
 	sysfs_remove_file(&mdata->pdev->dev.kobj,
