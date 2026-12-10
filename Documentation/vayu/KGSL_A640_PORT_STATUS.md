@@ -13,6 +13,13 @@ Hardware/tuning reference: Xen-Kernel branch `Xen` (Linux 4.14.357)
 - Kconfig/Kbuild integration for KGSL and QCOM IOMMU support.
 - SM8150 GPU/GMU DT compatible strings updated to expose KGSL's expected match IDs while retaining existing Adreno/DRM compatibles.
 
+## Xen A640 tuning cross-check
+
+Compared the Xen 4.14 A640 implementation against the imported 5.10.226 A640 baseline:
+- GBIF QSB Side0-3 values and QoS register value match.
+- The only HWCG register difference identified in the A640 table was `A6XX_RBBM_CLOCK_HYST_TEX_FCHE`; Xen uses `0x00000777`, which has been applied to the 5.10 A640 table.
+- 4.14 feature flags were not copied across because the 5.10 driver has a different core descriptor/feature model.
+
 ## A640 firmware contract
 
 The imported A640 table expects:

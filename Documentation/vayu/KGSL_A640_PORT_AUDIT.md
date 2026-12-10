@@ -21,6 +21,8 @@ The OnePlus source is used as the primary code baseline because it is already Li
 - Qualcomm headers for KGSL, secure buffer, IOMMU, io-pgtable and clock interfaces.
 - SM8150 GPU/GMU device-tree compatible strings now expose the KGSL match IDs while retaining the existing Adreno/DRM compatibles.
 
+A comparison against Xen branch `Xen` found that the A640 GBIF QSB values (four sides at `0x00071620`) and GBIF QoS value (`0x3`) match the 5.10 baseline. The A640 HWCG table also matches except `A6XX_RBBM_CLOCK_HYST_TEX_FCHE`: Xen uses `0x00000777` while the 5.10 baseline used `0x00000000`. The Xen value `0x00000777` has been applied to the 5.10 A640 table. Xen's 4.14-only feature flags were not copied because the 5.10 core descriptor uses a different feature model.
+
 The imported A640 GPU table entry specifies:
 - GPU revision A640, core 6, revision 4.0.
 - 1 MiB GMEM.
