@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+menu "Xiaomi vayu external charger IC support"
+
+config CHARGER_LN8000
+	tristate "Lion Semiconductor LN8000 charger"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Enable the Lion Semiconductor LN8000 charge-pump driver used by
+	  Xiaomi vayu. Keep disabled until the driver is build-tested and
+	  the charger/charge-pump topology is verified on the target board.
+
+config BQ2597X_CHARGE_PUMP
+	tristate "Texas Instruments BQ2597x standalone charge pump"
+	depends on I2C
+	help
+	  Enable the TI BQ2597x standalone/master/slave charge-pump driver
+	  used by Xiaomi vayu. Keep disabled until build and hardware testing.
+
+endmenu
