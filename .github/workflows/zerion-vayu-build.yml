@@ -50,11 +50,71 @@ jobs:
           scripts/config --file .config --module BQ2597X_CHARGE_PUMP
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -E '^(CONFIG_(ARCH_QCOM|SPMI_MSM_PMIC_ARB|QCOM_COMMAND_DB|QCOM_RPMHPD|QTI_BCL_PMIC5|QTI_BCL_SOC_DRIVER|SCSI_UFS_QCOM|CHARGER_LN8000|BQ2597X_CHARGE_PUMP)=)' .config | tee resolved-config.txt
-          for symbol in SPMI_MSM_PMIC_ARB QCOM_COMMAND_DB QCOM_RPMHPD QTI_BCL_PMIC5 QTI_BCL_SOC_DRIVER SCSI_UFS_QCOM CHARGER_LN8000 BQ2597X_CHARGE_PUMP; do
-            grep -q "^CONFIG_${symbol}=" .config || { echo "Missing CONFIG_${symbol} after olddefconfig"; exit 1; }
+          for symbol in ARCH_QCOM SPMI_MSM_PMIC_ARB QCOM_COMMAND_DB QCOM_RPMHPD QTI_BCL_PMIC5 QTI_BCL_SOC_DRIVER SCSI_UFS_QCOM; do
+            grep -q "^CONFIG_${symbol}=y$" .config || { echo "CONFIG_${symbol} did not resolve to y"; exit 1; }
           done
-          grep -q '^CONFIG_CHARGER_LN8000=m$' .config
-          grep -q '^CONFIG_BQ2597X_CHARGE_PUMP=m$' .config
+          grep -q '^CONFIG_CHARGER_LN8000=m
+
+      - name: Build ARM64 kernel and device trees
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz dtbs 2>&1 | tee kernel-build.log
+
+      - name: Build staged charger drivers explicitly
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            drivers/power/supply/ti/ 2>&1 | tee charger-driver-build.log
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p validation-artifacts
+          cp -f .config resolved-config.txt kernel-build.log charger-driver-build.log validation-artifacts/ 2>/dev/null || true
+          cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
+          find arch/arm64/boot/dts -type f \( -name '*.dtb' -o -name '*.dtbo' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerion-vayu-build-validation
+          path: validation-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
+ .config
+          grep -q '^CONFIG_BQ2597X_CHARGE_PUMP=m
+
+      - name: Build ARM64 kernel and device trees
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz dtbs 2>&1 | tee kernel-build.log
+
+      - name: Build staged charger drivers explicitly
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            drivers/power/supply/ti/ 2>&1 | tee charger-driver-build.log
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p validation-artifacts
+          cp -f .config resolved-config.txt kernel-build.log charger-driver-build.log validation-artifacts/ 2>/dev/null || true
+          cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
+          find arch/arm64/boot/dts -type f \( -name '*.dtb' -o -name '*.dtbo' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerion-vayu-build-validation
+          path: validation-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
+ .config
 
       - name: Build ARM64 kernel and device trees
         run: |
