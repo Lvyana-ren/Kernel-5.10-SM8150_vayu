@@ -35,6 +35,19 @@ component was copied.
 Both config options are intentionally disabled by default. Do not enable them
 until a Linux 5.10 build succeeds and probe/runtime behavior is verified.
 
+## PMIC voter framework
+
+The PMIC voter API and implementation are also staged from the Linux 5.10.226
+OnePlus SM8450 source:
+
+- `include/linux/pmic-voter.h`
+- `drivers/power/supply/qcom/pmic-voter.c`
+
+The framework has a dedicated `CONFIG_QCOM_PMIC_VOTER` option and is disabled
+by default. It is not yet added to the vayu config fragment because no Xiaomi
+charge-policy consumer is enabled yet. The framework should be built and API-
+checked before enabling the higher-level policy stack.
+
 ## Not included in this stage
 
 The charge-policy layer is separate from the physical IC drivers:
@@ -44,8 +57,9 @@ The charge-policy layer is separate from the physical IC drivers:
 - Xiaomi `xiaomi,cp-qc30` and `xiaomi,usbpd-pm` platform drivers
 
 The donor policy code depends on Qualcomm PMIC voter services, including
-`find_votable()`, `vote()`, and `get_effective_result()`. Those APIs must be
-located and ported/adapted for ACK 5.10 before the policy layer can be wired.
+`find_votable()`, `vote()`, and `get_effective_result()`. The framework is now
+staged from a 5.10 donor, but the policy layer still needs custom power-supply
+property and ABI compatibility work before it can be wired.
 Do not create stub voter functions: that could produce unsafe charge-current
 or voltage control.
 
