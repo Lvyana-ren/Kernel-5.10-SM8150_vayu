@@ -44,6 +44,5 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sdm850-lenovo-yoga-c630.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-mtp.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-mtp.dtb
 
-# vayu is validated through its ACK-compatible plugin overlay.
-# sm8150-xiaomi.dts is a legacy Xen/downstream base tree and is not an ACK 5.10 DTB target.
-dtb-$(CONFIG_ARCH_QCOM)	+= vayu-sm8150-overlay.dtb
+# Xen downstream SM8150 base plus the vayu board plugin overlay.
+dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-xiaomi.dtb vayu-sm8150-overlay.dtb

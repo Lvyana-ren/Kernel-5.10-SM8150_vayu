@@ -12,11 +12,17 @@
 
 /dts-v1/;
 
-#include "sm8150.dtsi"
-#include "xiaomi/base/sm8150.dtsi"
+/*
+ * Keep the Xen downstream SM8150 hardware description isolated from the
+ * ACK 5.10 upstream DTSI namespace.  The files under xen/ are imported as
+ * a coherent donor set; do not mix their PMIC/SoC labels with ACK DTSI.
+ */
+#include "xen/sm8150.dtsi"
+#include "xen/xiaomi/base/sm8150.dtsi"
+#include "xen/sm8150-pmic-overlay.dtsi"
 
 / {
-	model = "Qualcomm Technologies, Inc. SM8150 v1 SoC";
+	model = "Xiaomi SM8150 platform (Xen downstream DTS base)";
 	compatible = "qcom,sm8150";
 	qcom,pmic-name = "PM8150";
 	qcom,board-id = <0 0>;
