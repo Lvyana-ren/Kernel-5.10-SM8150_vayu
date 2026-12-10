@@ -81,7 +81,7 @@ static struct workqueue_struct *nvt_lockdown_wq;
 extern void Boot_Update_Firmware(struct work_struct *work);
 #endif
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 static int nvt_drm_notifier_callback(struct notifier_block *self, unsigned long event, void *data);
 #else
 static int nvt_fb_notifier_callback(struct notifier_block *self, unsigned long event, void *data);
@@ -2572,7 +2572,7 @@ static int32_t nvt_ts_probe(struct platform_device *pdev)
 	INIT_WORK(&ts->resume_work, nvt_resume_work);
 	/*INIT_WORK(&ts->suspend_work, nvt_suspend_work);*/
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 	ts->drm_notif.notifier_call = nvt_drm_notifier_callback;
 	ret = msm_drm_register_client(&ts->drm_notif);
 	if(ret) {
@@ -2627,7 +2627,7 @@ static int32_t nvt_ts_probe(struct platform_device *pdev)
 
 	return 0;
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 	if(msm_drm_unregister_client(&ts->drm_notif))
 		NVT_ERR("Error occurred while unregistering drm_notifier.\n");
 err_register_drm_notif_failed:
@@ -2718,7 +2718,7 @@ static int32_t nvt_ts_remove(struct platform_device *pdev)
 {
 	NVT_LOG("Removing driver...\n");
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 	if (msm_drm_unregister_client(&ts->drm_notif))
 		NVT_ERR("Error occurred while unregistering drm_notifier.\n");
 #else
@@ -2786,7 +2786,7 @@ static void nvt_ts_shutdown(struct platform_device *pdev)
 
 	nvt_irq_enable(false);
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 	if (msm_drm_unregister_client(&ts->drm_notif))
 		NVT_ERR("Error occurred while unregistering drm_notifier.\n");
 #else
@@ -3017,7 +3017,7 @@ Exit:
 	return 0;
 }
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 static int nvt_drm_notifier_callback(struct notifier_block *self, unsigned long event, void *data)
 {
 	struct msm_drm_notifier *evdata = data;
