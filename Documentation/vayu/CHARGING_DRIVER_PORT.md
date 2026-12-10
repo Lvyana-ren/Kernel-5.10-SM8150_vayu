@@ -78,3 +78,35 @@ or voltage control.
 
 A source file being present and Kbuild-wired is not evidence that fast charging
 is functional or safe.
+
+## Power-supply ABI gap for the higher-level Xiaomi policy
+
+A symbol-level comparison of the vayu donor's `cp_qc30.c` and
+`pd_policy_manager.c` against ACK 5.10's `include/linux/power_supply.h`
+shows that the higher-level policy layer cannot be copied directly. Missing
+vendor properties include (not exhaustive):
+
+- Charge state/control: `POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED`,
+  `POWER_SUPPLY_PROP_BATTERY_CHARGING_LIMITED`,
+  `POWER_SUPPLY_PROP_CHARGING_ENABLED`,
+  `POWER_SUPPLY_PROP_SLOWLY_CHARGING`.
+- Xiaomi/TI charge-pump telemetry: `POWER_SUPPLY_PROP_TI_BATTERY_CURRENT`,
+  `POWER_SUPPLY_PROP_TI_BUS_CURRENT`, voltage/temperature/fault/alarm and
+  register-status properties, `POWER_SUPPLY_PROP_DP_DM_BQ`, and
+  `POWER_SUPPLY_PROP_TI_SET_BUS_PROTECTION_FOR_QC3`.
+- USB-PD policy: `POWER_SUPPLY_PROP_APDO_MAX`,
+  `POWER_SUPPLY_PROP_PD_ACTIVE`,
+  `POWER_SUPPLY_PROP_PD_AUTHENTICATION`, and
+  `POWER_SUPPLY_PROP_TYPEC_POWER_ROLE`.
+
+The DS28E16 battery-authentication donor also expects a separate set of
+Xiaomi-specific properties such as `POWER_SUPPLY_PROP_ROMID`,
+`POWER_SUPPLY_PROP_AUTHEN_RESULT`, page data, session seed, secret/challenge,
+and `POWER_SUPPLY_PROP_AUTHENTIC`. These are absent from ACK 5.10.
+
+Do not add arbitrary enum values or reuse unrelated standard properties.
+The next policy-port step must define a documented, collision-free vendor ABI
+and update every producer/consumer consistently, or replace those property
+exchanges with a private interface. The battery-authentication path additionally
+needs a review of the direct MMIO-based OneWire GPIO implementation and its
+DTS-provided physical register addresses.
