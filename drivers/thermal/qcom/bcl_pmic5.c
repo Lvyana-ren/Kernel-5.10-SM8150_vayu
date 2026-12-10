@@ -148,15 +148,6 @@ static int bcl_write_register(struct bcl_device *bcl_perph,
 	return ret;
 }
 
-static void convert_adc_to_vbat_thresh_val(int *val)
-{
-	/*
-	 * Threshold register is bit shifted from ADC MSB.
-	 * So the scaling factor is half.
-	 */
-	*val = (*val * BCL_VBAT_SCALING_UV) / 2000;
-}
-
 static void convert_adc_to_vbat_val(int *val)
 {
 	*val = (*val * BCL_VBAT_SCALING_UV) / 1000;
@@ -469,7 +460,6 @@ static void bcl_vbat_init(struct platform_device *pdev,
 	vbat->dev = bcl_perph;
 	vbat->ops.get_temp = bcl_read_vbat;
 	vbat->ops.set_trips = bcl_set_vbat;
-	vbat->ops.get_trip_temp = bcl_get_vbat_trip;
 	vbat->irq_num = 0;
 	vbat->irq_enabled = false;
 	vbat->tz_dev = thermal_zone_of_sensor_register(&pdev->dev,
