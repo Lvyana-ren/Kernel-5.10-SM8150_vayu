@@ -36,11 +36,14 @@ The following headers/interfaces included by the Xen KGSL source were checked in
 - `include/linux/msm_kgsl.h`
 - `include/soc/qcom/secure_buffer.h`
 - `include/soc/qcom/boot_stats.h`
+- `include/soc/qcom/scm.h`
+- `include/linux/clk/qcom.h`
 
 Additional incompatibility indicators:
 - `kgsl_pwrctrl.c` and `kgsl_gmu.c` use legacy MSM bus scaling APIs/types (for example `msm_bus_scale_client_update_request`, `msm_bus_scale_register_client`, `msm_bus_scale_pdata`, and TCS helpers). The ACK target does not contain the corresponding MSM bus headers.
 - `kgsl_iommu.c` depends on Qualcomm secure-buffer and KGSL-specific IOMMU interfaces that are absent from the target.
-- `kgsl.c` includes legacy ION interfaces (`linux/ion.h`) and vendor boot-stat hooks. These need explicit mapping to the target's memory allocator and boot-stat facilities; copying the include files alone is not a safe fix.
+- `kgsl.c` includes the legacy ION interface (`linux/ion.h`), which does exist in the target. Its actual API usage still needs compile-time validation against the target ION implementation. The vendor boot-stat header (`soc/qcom/boot_stats.h`) is absent and needs a guarded replacement or a compatible implementation.
+- The target has generic IOMMU and dma-buf headers, but the Xen source's Qualcomm SCM and Qualcomm clock helper include paths are absent; map those calls to the target's actual SCM/clock interfaces rather than adding duplicate vendor headers blindly.
 - The target already has its own Qualcomm RPMh, SMMU/IOMMU, clock, regulator, SCM and devfreq implementations. They must be mapped to KGSL expectations rather than overwritten with 4.14 vendor implementations.
 - The target DRM/MSM driver is not a substitute for KGSL where the installed Android userspace expects the KGSL device/ioctl ABI.
 
