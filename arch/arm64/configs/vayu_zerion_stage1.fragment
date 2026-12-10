@@ -1,0 +1,31 @@
+# Xen Zerion vayu stage-1 configuration fragment
+# Merge on top of the ACK 5.10 generic defconfig, then run olddefconfig.
+#
+# Qualcomm PMIC transport and RPMh Command DB dependency chain
+CONFIG_SPMI=y
+CONFIG_SPMI_MSM_PMIC_ARB=y
+CONFIG_OF_RESERVED_MEM=y
+CONFIG_QCOM_COMMAND_DB=y
+CONFIG_QCOM_RPMH=y
+CONFIG_QCOM_RPMHPD=y
+CONFIG_REGULATOR_QCOM_RPMH=y
+CONFIG_REGULATOR_QCOM_SPMI=y
+
+# Qualcomm battery-current / thermal sensors (Xen vayu donor reference)
+CONFIG_QTI_BCL_PMIC5=y
+CONFIG_QTI_BCL_SOC_DRIVER=y
+
+# Keep Qualcomm UFS available during early boot
+CONFIG_SCSI_UFSHCD=y
+CONFIG_SCSI_UFSHCD_PLATFORM=y
+CONFIG_SCSI_UFS_QCOM=y
+
+# Existing ACK SM8150 baseline should retain these:
+# CONFIG_ARM_QCOM_CPUFREQ_HW=y
+# CONFIG_SM_GCC_8150=y
+# CONFIG_SM_GPUCC_8150=y
+# CONFIG_QCOM_QFPROM=y
+
+# KGSL is deliberately NOT enabled here.
+# See Documentation/vayu/KGSL_A640_PORT_STATUS.md for build and
+# hardware validation gates before enabling CONFIG_QCOM_KGSL.
