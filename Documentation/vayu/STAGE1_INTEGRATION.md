@@ -52,7 +52,7 @@ Important Kconfig dependencies:
 - `QTI_BCL_PMIC5` requires `SPMI` and `THERMAL_OF`; `QTI_BCL_SOC_DRIVER` requires `THERMAL_OF`.
 - `SCSI_UFS_QCOM` must resolve with `SCSI_UFSHCD_PLATFORM` and `ARCH_QCOM`.
 
-If any requested symbol resolves to `n), inspect its dependency chain in the target branch before adding more symbols. Do not force a symbol through Kconfig `select` hacks.
+If any requested symbol resolves to `n`, inspect its dependency chain in the target branch before adding more symbols. Do not force a symbol through Kconfig `select` hacks.
 
 ## KGSL / Adreno 640 gate
 
