@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-arm64:
-    name: Kconfig, Image.gz, DTBs and Xiaomi charger drivers
+    name: Kconfig, Image.gz, vayu DTB and Xiaomi charger drivers
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     steps:
@@ -40,6 +40,7 @@ jobs:
           make ARCH=arm64 kernelversion
 
       - name: Resolve vayu configuration
+        id: config
         run: |
           set -euxo pipefail
           make ARCH=arm64 defconfig
@@ -55,14 +56,23 @@ jobs:
           grep -q '^CONFIG_CHARGER_LN8000=m$' .config
           grep -q '^CONFIG_BQ2597X_CHARGE_PUMP=m$' .config
 
-      - name: Build kernel image and device trees
+      - name: Build ARM64 kernel image
+        id: image
         run: |
           set -o pipefail
-          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz dtbs 2>&1 | tee kernel-build.log
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz 2>&1 | tee kernel-build.log
           test -s arch/arm64/boot/Image.gz
-          test "$(find arch/arm64/boot/dts -type f -name '*.dtb' | wc -l)" -gt 0
+
+      - name: Build vayu Xiaomi SM8150 device tree
+        id: vayu_dtb
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb 2>&1 | tee vayu-dtb-build.log
+          test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
 
       - name: Build Xiaomi charger driver directory
+        if: ${{ always() && steps.config.outcome == 'success' }}
         run: |
           set -o pipefail
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
@@ -72,9 +82,10 @@ jobs:
         if: always()
         run: |
           mkdir -p validation-artifacts
-          cp -f .config resolved-config.txt kernel-build.log charger-driver-build.log validation-artifacts/ 2>/dev/null || true
+          cp -f .config resolved-config.txt kernel-build.log vayu-dtb-build.log charger-driver-build.log validation-artifacts/ 2>/dev/null || true
           cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
-          find arch/arm64/boot/dts -type f \( -name '*.dtb' -o -name '*.dtbo' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb validation-artifacts/ 2>/dev/null || true
+          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
           find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
 
       - name: Upload validation artifacts
