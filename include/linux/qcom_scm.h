@@ -63,6 +63,9 @@ enum qcom_scm_ice_cipher {
 
 #if IS_ENABLED(CONFIG_QCOM_SCM)
 extern bool qcom_scm_is_available(void);
+extern bool qcom_scm_kgsl_set_smmu_aperture_available(void);
+extern int qcom_scm_kgsl_set_smmu_aperture(unsigned int num_context_bank);
+extern int qcom_scm_kgsl_set_smmu_lpac_aperture(unsigned int num_context_bank);
 
 extern int qcom_scm_set_cold_boot_addr(void *entry, const cpumask_t *cpus);
 extern int qcom_scm_set_warm_boot_addr(void *entry, const cpumask_t *cpus);
@@ -114,6 +117,9 @@ extern int qcom_scm_qsmmu500_wait_safe_toggle(bool en);
 #include <linux/errno.h>
 
 static inline bool qcom_scm_is_available(void) { return false; }
+static inline bool qcom_scm_kgsl_set_smmu_aperture_available(void) { return false; }
+static inline int qcom_scm_kgsl_set_smmu_aperture(unsigned int num_context_bank) { return -ENODEV; }
+static inline int qcom_scm_kgsl_set_smmu_lpac_aperture(unsigned int num_context_bank) { return -ENODEV; }
 
 static inline int qcom_scm_set_cold_boot_addr(void *entry,
 		const cpumask_t *cpus) { return -ENODEV; }
