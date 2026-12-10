@@ -44,7 +44,6 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sdm850-lenovo-yoga-c630.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-mtp.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-mtp.dtb
 
-# Xiaomi SM8150 / POCO X3 Pro (vayu) device tree imported from Xen donor.
-dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-xiaomi.dtb
-# Plugin overlay is emitted as a DTB by this ACK 5.10 build system; packaging as DTBO is a later build step.
+# vayu is validated through its ACK-compatible plugin overlay.
+# sm8150-xiaomi.dts is a legacy Xen/downstream base tree and is not an ACK 5.10 DTB target.
 dtb-$(CONFIG_ARCH_QCOM)	+= vayu-sm8150-overlay.dtb
