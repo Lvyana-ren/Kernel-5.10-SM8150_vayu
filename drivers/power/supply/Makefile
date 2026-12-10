@@ -101,3 +101,6 @@ obj-$(CONFIG_RN5T618_POWER)	+= rn5t618_power.o
 
 # Xiaomi vayu external charger IC drivers
 obj-y += ti/
+
+# Qualcomm PMIC voter framework
+obj-y += qcom/
