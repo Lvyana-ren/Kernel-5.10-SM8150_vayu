@@ -27,11 +27,11 @@ Firmware binaries have not been added to the repository.
 - Removed OPLUS-only KGSL includes, Kbuild paths and Kconfig options.
 - Secure dma-buf imports fail closed with `-EOPNOTSUPP` because the target does not yet have Qualcomm mem-buf VMID ownership validation.
 - Optional L3 DCVS voting disabled until a compatible DCVS implementation is available.
-- QCOM clock retention flag calls currently use no-op stubs. This is a temporary link-compatibility measure, not equivalent hardware power behavior.
+- Implemented QCOM GPU branch retention flag writes for SM8150 GPUCC `clk_branch2_ops`; hardware behavior still needs validation. The clock dump helper remains a no-op debug hook.
 
 ## Remaining blockers
 
-1. Port real QCOM clock branch retention-flag handling; remove no-op stubs.
+1. Validate QCOM GPU branch retention flags on device; optionally port the QCOM clock dump/debug helper.
 2. Add compatible secure mem-buf VMID ownership validation if protected dma-buf imports are required.
 3. Verify vayu-specific GPU/GMU clocks, OPPs, power domains, IOMMU stream IDs, interconnect and firmware packaging.
 4. Run the first ACK 5.10 build and resolve compile/link issues.

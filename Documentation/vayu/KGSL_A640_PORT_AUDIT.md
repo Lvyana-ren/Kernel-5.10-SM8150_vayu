@@ -34,11 +34,11 @@ The imported A640 GPU table entry specifies:
 - Removed OPLUS-only Kconfig options from the imported KGSL Kconfig.
 - Secure dma-buf imports fail closed with `-EOPNOTSUPP` because target ACK does not yet provide the Qualcomm mem-buf VMID ownership validation API. This avoids bypassing CP_PIXEL security checks.
 - L3 DCVS voting is disabled because the target does not yet provide the vendor DCVS service.
-- QCOM clock retention flag calls currently use no-op compatibility stubs. This keeps the code linkable but does not reproduce the retention behavior of the vendor clock controller.
+- Implemented QCOM GPU branch retention flag writes for SM8150 GPUCC `clk_branch2_ops` (CBCR bits for peripheral and memory retention). The QCOM clock dump helper remains a no-op debug hook.
 
 ## Remaining work before enabling KGSL
 
-1. Implement the QCOM clock branch retention flags in the target clock controller; remove the no-op stubs.
+1. Validate the QCOM GPU branch retention flag implementation on SM8150 hardware and port the optional clock dump/debug helper if needed.
 2. Port a compatible mem-buf VMID ownership API if secure external dma-buf import is required.
 3. Confirm the vayu GPU/GMU OPP, clock, power-domain, IOMMU stream-ID and interconnect configuration against the target ROM's device tree.
 4. Stage the exact A640 GMU/ZAP/SQE firmware from a permitted device firmware source; binaries are not included in this kernel source port.
@@ -52,7 +52,7 @@ The imported A640 GPU table entry specifies:
 - QCOM ARM SMMU / io-pgtable support staged: yes.
 - KGSL SCM aperture helpers staged: yes.
 - Kconfig/Kbuild wiring: yes.
-- Clock retention behavior: stub only, not functionally ported.
+- QCOM GPU branch retention flags: implementation staged; hardware validation pending.
 - Secure dma-buf VMID validation: unavailable; secure imports fail closed.
 - Kernel build: not run.
 - DTB/DTBO build: not run.
