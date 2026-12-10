@@ -831,3 +831,23 @@ void destroy_votable(struct votable *votable)
 	kfree(votable->name);
 	kfree(votable);
 }
+
+/* Export the voter API for independently built charger policy drivers. */
+EXPORT_SYMBOL_GPL(is_client_vote_enabled);
+EXPORT_SYMBOL_GPL(is_client_vote_enabled_locked);
+EXPORT_SYMBOL_GPL(is_override_vote_enabled);
+EXPORT_SYMBOL_GPL(is_override_vote_enabled_locked);
+EXPORT_SYMBOL_GPL(get_client_vote);
+EXPORT_SYMBOL_GPL(get_client_vote_locked);
+EXPORT_SYMBOL_GPL(get_effective_result);
+EXPORT_SYMBOL_GPL(get_effective_result_locked);
+EXPORT_SYMBOL_GPL(get_effective_client);
+EXPORT_SYMBOL_GPL(get_effective_client_locked);
+EXPORT_SYMBOL_GPL(vote);
+EXPORT_SYMBOL_GPL(vote_override);
+EXPORT_SYMBOL_GPL(rerun_election);
+EXPORT_SYMBOL_GPL(find_votable);
+EXPORT_SYMBOL_GPL(create_votable);
+EXPORT_SYMBOL_GPL(destroy_votable);
+EXPORT_SYMBOL_GPL(lock_votable);
+EXPORT_SYMBOL_GPL(unlock_votable);
