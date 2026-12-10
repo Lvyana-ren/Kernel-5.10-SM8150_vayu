@@ -15,7 +15,7 @@ This audit is source-tree inspection only. No compile, Kconfig resolution, DT va
 
 ### Target 5.10
 
-The target `drivers/power/supply/` contains the upstream `bq25980_charger.c` and generic Qualcomm SMB support, but does **not** contain these donor paths:
+The initial staging audit found these paths absent from the earlier target snapshot. During synchronization against the latest `5.10-vayu-xiaomi-port` head, the current target was found to already contain the following charger IC paths (and their basic TI Kconfig/Makefile integration):
 
 - `drivers/power/supply/ti/ln8000_charger.c`
 - `drivers/power/supply/ti/ln8000_charger.h`
@@ -30,7 +30,7 @@ The target `drivers/power/supply/` contains the upstream `bq25980_charger.c` and
 - `drivers/usb/pd/qpnp-pdphy.c`
 - `drivers/usb/pd/Makefile` and donor-specific PD Kconfig integration
 
-The target tree has no `drivers/power/supply/ti/` directory. Therefore, the prior Stage 1 text claiming that LN8000 and BQ2597x source and Kbuild wiring were already present was incorrect and has been corrected.
+**Updated finding:** the latest target branch does have `drivers/power/supply/ti/`. The synchronized branch preserves the current target copies rather than replacing them with older staging copies. The presence of source and Kbuild wiring is not proof of 5.10 compile compatibility or correct DTS/hardware behavior; CI build and device validation remain required.
 
 ### Xen donor
 
@@ -103,7 +103,7 @@ For every imported donor file, preserve SPDX/license headers and author attribut
 
 ## 6. Next concrete implementation unit
 
-The safest next code unit is **LN8000 + BQ2597x driver-only port**, excluding QC30 policy and downstream USB-PD. This isolates the charger ICs from the much larger PD provider stack.
+The safest next validation unit is **LN8000 + BQ2597x driver-only compile**, excluding QC30 policy and downstream USB-PD. These files already exist in the latest target branch, so first establish whether they compile cleanly against the synchronized 5.10 tree before changing their implementation.
 
 Before code is copied, compare each donor file against ACK 5.10 APIs and inspect the target's existing power-supply/Kconfig conventions. The port should be committed on a dedicated branch/PR so it can be built and reverted independently.
 
