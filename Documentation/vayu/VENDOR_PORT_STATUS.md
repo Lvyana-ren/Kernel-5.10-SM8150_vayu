@@ -50,9 +50,9 @@ These options are staged but disabled by default. Some dependencies are absent o
 
 Also staged QTI run-queue statistics (`QCOM_RUN_QUEUE_STATS`) with its header and Kconfig/Makefile wiring.
 
-## Explicitly not ported yet
+## Explicitly incomplete / not validated yet
 
-1. **KGSL / Adreno 640** — ACK target has no `drivers/gpu/msm/` KGSL tree. Xen has a large 4.14 KGSL implementation. This needs a complete dependency/API audit against ACK 5.10; copying only `kgsl.c` or `adreno.c` would be incomplete.
+1. **KGSL / Adreno 640** — staged the complete 132-file KGSL tree from a Linux 5.10.226 OnePlus SM8450 source, including explicit A640 support, plus Kconfig/Kbuild wiring and initial compatibility edits. Full SMMU, SCM aperture, clock-retention, and secure-buffer integration remain outstanding; KGSL is not enabled in defconfig and has not been built or boot-tested. Xen branch `Xen` remains the reference for Vayu-specific A640 tuning.
 2. **LN8000 charger driver** — Xen's Vayu defconfig mentions `CONFIG_CHARGER_LN8000`, but the Xen branch's `drivers/power/supply/Kconfig` and Makefile do not expose a matching implementation. No driver is fabricated or imported from another repository.
 3. **Audio techpack** — Xen has a Qualcomm `techpack/audio` implementation and MIUS include path; ACK target has no corresponding techpack tree. A full audio techpack port is separate work, not a few codec files.
 4. **Camera / vendor display stack** — Vayu camera/display DTS is staged, but the matching Qualcomm camera and SDE vendor implementation has not yet been ported. The ACK DRM MSM driver is not assumed to be a drop-in replacement for the Xen vendor stack.

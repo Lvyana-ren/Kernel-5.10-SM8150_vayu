@@ -47,25 +47,35 @@ Additional incompatibility indicators:
 - The target already has its own Qualcomm RPMh, SMMU/IOMMU, clock, regulator, SCM and devfreq implementations. They must be mapped to KGSL expectations rather than overwritten with 4.14 vendor implementations.
 - The target DRM/MSM driver is not a substitute for KGSL where the installed Android userspace expects the KGSL device/ioctl ABI.
 
-## Porting decision
+## Porting decision and current implementation
 
-Do **not** wire the 4.14 donor Makefile into the 5.10 build or enable `CONFIG_QCOM_KGSL` yet. The donor tree has a broad, coupled dependency surface; a file-only transplant would create a misleading "ported" state and is likely to fail compilation or fail at runtime.
+A closer 5.10 baseline was found in `OnePlusOSS/android_kernel_oneplus_sm8450`, branch `oneplus/sm8450_v_15.0.0_oneplus_10_pro`, whose top-level Makefile identifies Linux 5.10.226. Its KGSL tree explicitly includes Adreno A640 and the same firmware contract (`a640_gmu.bin`, `a640_zap`, `a630_sqe.fw`).
 
-Recommended port sequence:
+The complete 132-file `drivers/gpu/msm/` directory from that 5.10.226 source has now been staged in the target branch. Kconfig/Kbuild entry points have also been added. This is a more suitable compatibility baseline than transplanting the 4.14 Xen KGSL tree directly.
 
-1. Establish a 5.10-compatible KGSL core baseline and map its allocator, dma-buf, IOMMU, SCM, RPMh, devfreq and bus-vote interfaces to this ACK tree.
-2. Port the Xen A640-specific pieces: A640 GPU identification/revision data, A6xx HWCG/GBIF/power/preemption logic, and the matching GMU firmware contract.
-3. Integrate DT resources and firmware names for vayu, then verify the expected KGSL userspace ABI.
-4. Build with `QCOM_KGSL=m` first, resolve compile/link issues, then enable it in the vayu config only after runtime validation.
-5. Validate GPU probe, GMU boot, firmware loading, IOMMU mappings, KGSL device nodes/ioctls, frequency scaling, suspend/resume and graphics workloads.
+Initial compatibility edits:
+- Removed unconditional OPLUS reserve-area include and OPLUS-only Kbuild include path.
+- Disabled secure dma-buf import when Qualcomm mem-buf VMID ownership metadata is unavailable; secure imports fail closed with `-EOPNOTSUPP`.
+- Disabled optional L3 DCVS voting because the target does not yet expose the vendor DCVS API.
+- Added a documented no-op compatibility implementation for Qualcomm clock retention flags; real retention support remains outstanding.
+
+Still unresolved before a valid build:
+- Qualcomm SMMU utility / io-pgtable implementation and integration with the target ARM SMMU.
+- KGSL-specific SCM aperture helpers.
+- Qualcomm clock branch retention-flag implementation.
+- Remaining allocator, secure-buffer, DT and vendor interface differences.
+- A640 firmware availability and device-specific DT resources.
+
+Do not enable `CONFIG_QCOM_KGSL` in the vayu defconfig until the unresolved interfaces are ported and the module builds.
 
 ## Validation status
 
-- Donor tree and A640 support audited: yes.
-- Full KGSL sources imported to target: no.
-- 5.10 compatibility layer implemented: no.
-- Kconfig/Makefile wiring: no.
+- 5.10.226 KGSL source baseline staged: yes (132 files).
+- A640 core and firmware entry confirmed: yes.
+- Kconfig/Kbuild entry points added: yes.
+- Initial compatibility edits: yes, incomplete.
+- Full SMMU/SCM/clock integration: no.
 - Kernel build: not run.
 - Device boot / GPU runtime test: not run.
 
-This document records an audit, not a claim of a completed or bootable KGSL port.
+This is a staged 5.10-based KGSL port, not a claim of a completed or bootable Adreno 640 driver.
