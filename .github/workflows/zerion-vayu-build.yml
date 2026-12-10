@@ -67,7 +67,8 @@ jobs:
         id: xen_base_dtb
         run: |
           set -o pipefail
-          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \\\n            qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
 
       - name: Build vayu Xiaomi SM8150 plugin overlay
@@ -77,7 +78,9 @@ jobs:
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/vayu-sm8150-overlay.dtb 2>&1 | tee vayu-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
-          fdtoverlay -i arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \\\n            -o arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb \\\n            arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
+          fdtoverlay -i arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
+            -o arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb
 
       - name: Build Xiaomi charger driver directory
