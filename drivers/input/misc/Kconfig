@@ -869,4 +869,9 @@ config INPUT_STPMIC1_ONKEY
 	  To compile this driver as a module, choose M here: the
 	  module will be called stpmic1_onkey.
 
+
+# Xiaomi vendor haptics and keyboard interfaces
+source "drivers/input/misc/aw8697_haptic_xm/Kconfig"
+source "drivers/input/misc/xiaomi_keyboard/Kconfig"
+
 endif
