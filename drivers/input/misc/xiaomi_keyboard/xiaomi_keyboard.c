@@ -434,7 +434,7 @@ static const struct dev_pm_ops xiaomi_keyboard_pm_ops = {
 	.resume = xiaomi_keyboard_pm_resume,
 };
 
-static int keyboard_drm_notifier_callback(struct notifier_block *self,
+static int keyboard_fb_notifier_callback(struct notifier_block *self,
 					  unsigned long event, void *data)
 {
 	struct fb_event *evdata = data;
@@ -442,28 +442,20 @@ static int keyboard_drm_notifier_callback(struct notifier_block *self,
 	struct xiaomi_keyboard_data *mdata =
 		container_of(self, struct xiaomi_keyboard_data, drm_notif);
 
-	if (!evdata)
+	if (!evdata || !evdata->data || !mdata || event != FB_EVENT_BLANK)
 		return 0;
 
-	if (evdata->data && mdata) {
-		blank = evdata->data;
+	blank = evdata->data;
+	flush_workqueue(mdata->event_wq);
+	if (*blank == FB_BLANK_POWERDOWN) {
+		MI_KB_ERR("keyboard suspend");
+		mdata->is_in_suspend = true;
+		queue_work(mdata->event_wq, &mdata->suspend_work);
+	} else if (*blank == FB_BLANK_UNBLANK) {
+		MI_KB_ERR("keyboard resume");
+		mdata->is_in_suspend = false;
 		flush_workqueue(mdata->event_wq);
-		if (event == FB_EVENT_BLANK) {
-			if (*blank == FB_BLANK_POWERDOWN) {
-				MI_KB_ERR("keyboard suspend");
-				mdata->is_in_suspend = true;
-				queue_work(mdata->event_wq,
-					   &mdata->suspend_work);
-			}
-		}
-			if (*blank == FB_BLANK_UNBLANK) {
-				MI_KB_ERR("keyboard resume");
-				mdata->is_in_suspend = false;
-				flush_workqueue(mdata->event_wq);
-				queue_work(mdata->event_wq,
-					   &mdata->resume_work);
-			}
-		}
+		queue_work(mdata->event_wq, &mdata->resume_work);
 	}
 
 	return 0;
@@ -641,7 +633,7 @@ static int xiaomi_keyboard_probe(struct platform_device *pdev)
 	INIT_WORK(&mdata->suspend_work, keyboard_suspend_work);
 	INIT_WORK(&mdata->power_supply_work, kb_power_supply_work);
 
-	mdata->drm_notif.notifier_call = keyboard_drm_notifier_callback;
+	mdata->drm_notif.notifier_call = keyboard_fb_notifier_callback;
 	ret = fb_register_client(&mdata->drm_notif);
 	if (ret) {
 		MI_KB_ERR("register drm_notifier failed. ret=%d\n", ret);
