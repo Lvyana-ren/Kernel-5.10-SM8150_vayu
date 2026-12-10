@@ -777,5 +777,6 @@ config RN5T618_POWER
 	  called rn5t618_power.
 
 source "drivers/power/supply/ti/Kconfig"
+source "drivers/power/supply/qcom/Kconfig"
 
 endif # POWER_SUPPLY
