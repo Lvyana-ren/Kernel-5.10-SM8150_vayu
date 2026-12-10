@@ -2,8 +2,10 @@
 config QCOM_KGSL
 	tristate "Qualcomm Technologies, Inc. 3D Graphics driver"
 	depends on ARCH_QCOM
+	depends on IOMMU_SUPPORT
 	depends on QCOM_QFPROM
 	select QCOM_MDT_LOADER
+	select QCOM_SCM
 	select QCOM_IOMMU_UTIL
 	select INTERVAL_TREE
 	select TRACE_GPU_MEM
