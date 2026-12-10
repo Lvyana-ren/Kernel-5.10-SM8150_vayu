@@ -130,15 +130,13 @@ struct nvt_ts_data {
 	uint16_t addr;
 	int8_t phys[32];
 
-#ifdef CONFIG_DRM
+#if defined(CONFIG_DRM) && defined(CONFIG_MSM_DRM_NOTIFY)
 	struct notifier_block drm_notif;
 #else
 	struct notifier_block fb_notif;
 #endif
-#if defined(CONFIG_HAS_EARLYSUSPEND)
 #ifdef CONFIG_HAS_EARLYSUSPEND
 	struct early_suspend early_suspend;
-#endif
 #endif
 
 	uint8_t fw_ver;
