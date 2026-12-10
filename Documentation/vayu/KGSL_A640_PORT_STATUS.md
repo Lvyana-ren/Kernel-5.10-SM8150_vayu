@@ -1,38 +1,50 @@
 # KGSL Adreno 640 staged port status
 
-## Source baseline
+Target: ACK Linux 5.10.272, branch `5.10-vayu-xiaomi-port`  
+Primary KGSL baseline: OnePlus SM8450 Linux 5.10.226  
+Hardware/tuning reference: Xen-Kernel branch `Xen` (Linux 4.14.357)
 
-- Target: ACK Linux 5.10.272, branch `5.10-vayu-xiaomi-port`.
-- KGSL baseline: `OnePlusOSS/android_kernel_oneplus_sm8450`, branch `oneplus/sm8450_v_15.0.0_oneplus_10_pro`, Linux 5.10.226.
-- Hardware reference/tuning donor: `Lvyana-ren/Xen-Kernel`, branch `Xen`, Linux 4.14.357.
-- The 5.10.226 source is used as the compatibility baseline; Xen is used as the Vayu-specific reference, not as the primary code transplant.
+## Imported source
 
-## Imported
+- Complete 132-file `drivers/gpu/msm/` KGSL tree from the Linux 5.10.226 OnePlus SM8450 kernel.
+- Adreno A640 core definition, A6xx GMU, HFI, ringbuffer, preemption, snapshot and power-management code.
+- Qualcomm ARM SMMU extensions and QCOM io-pgtable helpers from the same Linux 5.10.226 baseline.
+- KGSL-specific SCM SMMU aperture helper APIs.
+- Kconfig/Kbuild integration for KGSL and QCOM IOMMU support.
+- SM8150 GPU/GMU DT compatible strings updated to expose KGSL's expected match IDs while retaining existing Adreno/DRM compatibles.
 
-- Full 132-file `drivers/gpu/msm/` KGSL source tree.
-- KGSL Kconfig and Kbuild integration through `drivers/gpu/Kconfig`, `drivers/gpu/Makefile`, and `drivers/Kconfig`.
-- Qualcomm KGSL headers: `include/linux/msm_kgsl.h`, `include/soc/qcom/secure_buffer.h`, QCOM IOMMU/io-pgtable interfaces, QCOM clock interface and regulator-level bindings.
-- Adreno A640 entry confirmed in the imported `adreno-gpulist.h`: core 6, revision 4.0, 1 MiB GMEM, `a640_gmu.bin`, `a640_zap`, `a630_sqe.fw`.
+## A640 firmware contract
 
-## Initial compatibility changes
+The imported A640 table expects:
+- `a640_gmu.bin`
+- `a640_zap`
+- `a630_sqe.fw`
 
-- Removed OPLUS-only include path from KGSL Kbuild.
-- Removed unconditional OPLUS reserve-area header include from KGSL core; OPLUS-only code remains behind its feature guards.
-- Disabled secure dma-buf import when mem-buf VMID ownership metadata is unavailable. Secure imports fail closed rather than bypassing CP_PIXEL validation.
-- Disabled L3 DCVS vote path because target ACK 5.10 does not yet provide the vendor DCVS API.
-- Added no-op stubs for QCOM clock retention flags to keep call sites linkable; this does **not** reproduce the hardware retention behavior.
+Firmware binaries have not been added to the repository.
 
-## Critical blockers before build/enable
+## Compatibility work already applied
 
-1. KGSL's QCOM IOMMU helper functions and custom io-pgtable allocation still need their implementation and integration with target ARM SMMU.
-2. KGSL-specific SCM aperture APIs (`qcom_scm_kgsl_set_smmu_aperture*`) are not present in target SCM implementation.
-3. QCOM clock branch retention flags are currently no-op and must be implemented for correct power behavior.
-4. Secure dma-buf VMID validation is disabled; protected external buffer import is unavailable until a compatible mem-buf implementation is integrated.
-5. Vayu-specific KGSL DT resources, IOMMU context configuration, OPP tables, bus paths and firmware packaging still need comparison against the existing vayu DTS.
-6. No compile or runtime tests have been run.
+- Removed OPLUS-only KGSL includes, Kbuild paths and Kconfig options.
+- Secure dma-buf imports fail closed with `-EOPNOTSUPP` because the target does not yet have Qualcomm mem-buf VMID ownership validation.
+- Optional L3 DCVS voting disabled until a compatible DCVS implementation is available.
+- QCOM clock retention flag calls currently use no-op stubs. This is a temporary link-compatibility measure, not equivalent hardware power behavior.
 
-## Safety gates
+## Remaining blockers
 
-- `CONFIG_QCOM_KGSL` is not enabled in defconfig.
-- Do not ship or flash this staged branch as a working GPU kernel.
-- Next step is to port the QCOM IOMMU + SCM dependencies, then run a module build and resolve compiler/linker errors before enabling KGSL.
+1. Port real QCOM clock branch retention-flag handling; remove no-op stubs.
+2. Add compatible secure mem-buf VMID ownership validation if protected dma-buf imports are required.
+3. Verify vayu-specific GPU/GMU clocks, OPPs, power domains, IOMMU stream IDs, interconnect and firmware packaging.
+4. Run the first ACK 5.10 build and resolve compile/link issues.
+5. Enable `CONFIG_QCOM_KGSL` in the device config only after successful build validation.
+6. Perform device tests: GPU probe, GMU firmware boot, SMMU mappings, KGSL userspace ABI, DVFS, suspend/resume and graphics workloads.
+
+## Validation gates
+
+- KGSL 5.10 source imported and wired: yes.
+- A640 table entry present: yes.
+- QCOM ARM SMMU and SCM aperture support staged: yes.
+- Kernel build: **not run**.
+- DTB/DTBO build: **not run**.
+- Device boot and GPU runtime tests: **not run**.
+
+Do not treat this branch as a boot-ready kernel release.
