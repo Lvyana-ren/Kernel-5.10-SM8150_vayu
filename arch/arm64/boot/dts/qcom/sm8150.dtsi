@@ -611,7 +611,8 @@
 			 * to use the drm/msm driver without the display node,
 			 * make sure to remove it when display node is added
 			 */
-			compatible = "qcom,adreno-640.1",
+			compatible = "qcom,kgsl-3d0",
+				     "qcom,adreno-640.1",
 				     "qcom,adreno",
 				     "amd,imageon";
 			#stream-id-cells = <16>;
@@ -668,7 +669,7 @@
 		};
 
 		gmu: gmu@2c6a000 {
-			compatible="qcom,adreno-gmu-640.1", "qcom,adreno-gmu";
+			compatible = "qcom,adreno-gmu-640.1", "qcom,adreno-gmu", "qcom,gpu-gmu";
 
 			reg = <0 0x02c6a000 0 0x30000>,
 			      <0 0x0b290000 0 0x10000>,
