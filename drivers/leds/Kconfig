@@ -933,4 +933,10 @@ config LEDS_ACER_A500
 comment "LED Triggers"
 source "drivers/leds/trigger/Kconfig"
 
+config LEDS_QTI_TRI_LED
+	tristate "Qualcomm Technologies, Inc. TRI_LED"
+	depends on LEDS_CLASS && MFD_SPMI_PMIC && PWM && OF
+	help
+	  Support the three-channel PMIC TRI_LED controller.
+
 endif # NEW_LEDS
