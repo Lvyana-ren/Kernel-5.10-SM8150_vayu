@@ -882,4 +882,10 @@ config INPUT_QPNP_POWER_ON
 	  Support Qualcomm QPNP PMIC power-on peripherals, including power-key
 	  reporting, reset-source configuration and PMIC restart-reason handling.
 
+config INPUT_QTI_HAPTICS
+	tristate "Haptics support for QTI PMIC"
+	depends on MFD_SPMI_PMIC
+	help
+	  Support the QTI PMIC haptics peripheral.
+
 endif
