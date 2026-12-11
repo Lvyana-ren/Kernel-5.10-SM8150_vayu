@@ -107,3 +107,5 @@ obj-$(CONFIG_LEDS_USER)			+= uleds.o
 obj-$(CONFIG_LEDS_TRIGGERS)		+= trigger/
 
 obj-$(CONFIG_LEDS_QTI_TRI_LED)	+= leds-qti-tri-led.o
+
+obj-$(CONFIG_LEDS_QPNP_FLASH_V2)	+= leds-qpnp-flash-v2.o
