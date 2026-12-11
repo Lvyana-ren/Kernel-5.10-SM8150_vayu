@@ -570,4 +570,10 @@ config PWM_ZX
 	  To compile this driver as a module, choose M here: the module
 	  will be called pwm-zx.
 
+config PWM_QTI_LPG
+	tristate "Qualcomm Technologies, Inc. LPG driver"
+	depends on MFD_SPMI_PMIC && OF
+	help
+	  Support the PMIC Light Pulse Generator PWM channels.
+
 endif
