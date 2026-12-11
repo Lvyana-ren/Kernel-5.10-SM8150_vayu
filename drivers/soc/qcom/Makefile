@@ -29,3 +29,5 @@ obj-$(CONFIG_QCOM_KRYO_L2_ACCESSORS) +=	kryo-l2-accessors.o
 
 # QTI vendor runqueue statistics
 obj-$(CONFIG_QCOM_RUN_QUEUE_STATS) += rq_stats.o
+
+obj-$(CONFIG_QPNP_PBS)		+= qpnp-pbs.o
