@@ -224,4 +224,10 @@ config QPNP_PBS
 	  Provide software trigger access to the Power-on Boot (PBS) sequencer
 	  in Qualcomm QPNP PMICs for dependent PMIC client drivers.
 
+config QPNP_REVID
+	tristate "QPNP Revision ID Peripheral"
+	depends on SPMI
+	help
+	  Read and expose Qualcomm QPNP PMIC revision identifiers.
+
 endmenu
