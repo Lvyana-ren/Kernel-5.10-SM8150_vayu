@@ -29,3 +29,10 @@ CONFIG_SCSI_UFS_QCOM=y
 # KGSL is deliberately NOT enabled here.
 # See Documentation/vayu/KGSL_A640_PORT_STATUS.md for build and
 # hardware validation gates before enabling CONFIG_QCOM_KGSL.
+
+# QPNP PMIC power-key / reset / PBS support
+CONFIG_INPUT=y
+CONFIG_INPUT_MISC=y
+CONFIG_REGULATOR=y
+CONFIG_INPUT_QPNP_POWER_ON=y
+CONFIG_QPNP_PBS=y
