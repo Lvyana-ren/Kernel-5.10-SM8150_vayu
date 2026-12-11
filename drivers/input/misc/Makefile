@@ -91,3 +91,5 @@ obj-$(CONFIG_INPUT_AW8697_XM_HAPTIC) += aw8697_haptic_xm/
 obj-$(CONFIG_XIAOMI_KEYBOARD) += xiaomi_keyboard/
 
 obj-$(CONFIG_INPUT_QPNP_POWER_ON)	+= qpnp-power-on.o
+
+obj-$(CONFIG_INPUT_QTI_HAPTICS)	+= qti-haptics.o
