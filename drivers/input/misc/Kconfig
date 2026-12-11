@@ -874,4 +874,12 @@ config INPUT_STPMIC1_ONKEY
 source "drivers/input/misc/aw8697_haptic_xm/Kconfig"
 source "drivers/input/misc/xiaomi_keyboard/Kconfig"
 
+config INPUT_QPNP_POWER_ON
+	tristate "QPNP PMIC Power-on support"
+	depends on SPMI && REGULATOR
+	select QPNP_PBS
+	help
+	  Support Qualcomm QPNP PMIC power-on peripherals, including power-key
+	  reporting, reset-source configuration and PMIC restart-reason handling.
+
 endif
