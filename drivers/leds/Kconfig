@@ -939,4 +939,11 @@ config LEDS_QTI_TRI_LED
 	help
 	  Support the three-channel PMIC TRI_LED controller.
 
+config LEDS_QPNP_FLASH_V2
+	tristate "Support for QPNP V2 Flash LEDs"
+	depends on LEDS_CLASS && MFD_SPMI_PMIC
+	select LEDS_TRIGGERS
+	help
+	  Support the flash LED peripheral integrated in Qualcomm QPNP PMICs.
+
 endif # NEW_LEDS
