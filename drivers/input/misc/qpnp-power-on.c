@@ -2145,7 +2145,7 @@ static int qpnp_pon_configure_s3_reset(struct qpnp_pon *pon)
 	return 0;
 }
 
-static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
+static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon)
 {
 	struct device *dev = pon->dev;
 	unsigned int reg = 0;
@@ -2154,6 +2154,7 @@ static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
 	unsigned int pon_sts = 0;
 	u16 poff_sts = 0;
 	int rc, index;
+	bool cold_boot;
 
 	/* Read PON_PERPH_SUBTYPE register to get PON type */
 	rc = qpnp_pon_read(pon, QPNP_PON_PERPH_SUBTYPE(pon), &reg);
@@ -2192,9 +2193,6 @@ static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
 	rc = qpnp_pon_read(pon, QPNP_PON_REASON1(pon), &pon_sts);
 	if (rc)
 		return rc;
-
-	if (sys_reset)
-		boot_reason = ffs(pon_sts);
 
 	index = ffs(pon_sts) - 1;
 	cold_boot = sys_reset_dev ? !_qpnp_pon_is_warm_reset(sys_reset_dev)
@@ -2391,7 +2389,7 @@ static int qpnp_pon_probe(struct platform_device *pdev)
 		to_spmi_device(dev->parent)->usid, pon->num_pon_config,
 		pon->num_pon_reg);
 
-	rc = qpnp_pon_read_hardware_info(pon, sys_reset);
+	rc = qpnp_pon_read_hardware_info(pon);
 	if (rc)
 		return rc;
 
