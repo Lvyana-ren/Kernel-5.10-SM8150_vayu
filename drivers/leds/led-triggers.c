@@ -50,7 +50,8 @@ ssize_t led_trigger_write(struct file *filp, struct kobject *kobj,
 	}
 
 	if (sysfs_streq(buf, "none")) {
-		led_trigger_remove(led_cdev);
+		if (!(led_cdev->flags & LED_KEEP_TRIGGER))
+			led_trigger_remove(led_cdev);
 		goto unlock;
 	}
 
