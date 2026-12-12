@@ -11,6 +11,7 @@
 #include <linux/pwm.h>
 #include <linux/radix-tree.h>
 #include <linux/list.h>
+#include <linux/limits.h>
 #include <linux/mutex.h>
 #include <linux/err.h>
 #include <linux/slab.h>
@@ -647,19 +648,6 @@ int pwm_apply_state(struct pwm_device *pwm, const struct pwm_state *state)
 			pwm->state.output_type = state->output_type;
 		}
 
-		if (state->output_pattern != pwm->state.output_pattern &&
-		    state->output_pattern) {
-			if (!chip->ops->set_output_pattern)
-				return -ENOTSUPP;
-
-			err = chip->ops->set_output_pattern(chip, pwm,
-						    state->output_pattern);
-			if (err)
-				return err;
-
-			pwm->state.output_pattern = state->output_pattern;
-		}
-
 		if (state->period != pwm->state.period ||
 		    state->duty_cycle != pwm->state.duty_cycle) {
 			if (chip->ops->config_extend) {
@@ -685,6 +673,19 @@ int pwm_apply_state(struct pwm_device *pwm, const struct pwm_state *state)
 
 			pwm->state.duty_cycle = state->duty_cycle;
 			pwm->state.period = state->period;
+		}
+
+		if (state->output_pattern != pwm->state.output_pattern &&
+		    state->output_pattern) {
+			if (!chip->ops->set_output_pattern)
+				return -ENOTSUPP;
+
+			err = chip->ops->set_output_pattern(chip, pwm,
+						    state->output_pattern);
+			if (err)
+				return err;
+
+			pwm->state.output_pattern = state->output_pattern;
 		}
 
 		if (state->enabled != pwm->state.enabled) {
