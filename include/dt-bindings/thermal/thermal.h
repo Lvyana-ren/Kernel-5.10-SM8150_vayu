@@ -11,6 +11,8 @@
 
 /* On cooling devices upper and lower limits */
 #define THERMAL_NO_LIMIT		(~0)
+#define THERMAL_MAX_LIMIT		0xfffffffe
+#define THERMAL_MAX_LIMIT_MINUS_ONE	0xfffffffd
 
 #endif
 
