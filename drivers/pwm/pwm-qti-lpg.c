@@ -1120,19 +1120,27 @@ static int qpnp_lpg_pwm_set_output_pattern(struct pwm_chip *pwm_chip,
 		return -ENODEV;
 	}
 
-	if (output_pattern->num_entries > lpg->max_pattern_length) {
-		dev_err(lpg->chip->dev, "pattern length %d shouldn't exceed %d\n",
-				output_pattern->num_entries,
-				lpg->max_pattern_length);
+	if (!output_pattern || !output_pattern->duty_pattern ||
+	    !output_pattern->num_entries ||
+	    output_pattern->num_entries > lpg->max_pattern_length) {
+		dev_err(lpg->chip->dev,
+			"invalid pattern length %u (maximum %u)\n",
+			output_pattern ? output_pattern->num_entries : 0,
+			lpg->max_pattern_length);
 		return -EINVAL;
 	}
 
 	percentages = kcalloc(output_pattern->num_entries,
-				sizeof(u32), GFP_KERNEL);
+				sizeof(*percentages), GFP_KERNEL);
 	if (!percentages)
 		return -ENOMEM;
 
 	period_ns = pwm_get_period_extend(pwm);
+	if (!period_ns) {
+		rc = -EINVAL;
+		goto err;
+	}
+
 	for (i = 0; i < output_pattern->num_entries; i++) {
 		duty_ns = output_pattern->duty_pattern[i];
 		if (duty_ns > period_ns) {
@@ -1155,12 +1163,20 @@ static int qpnp_lpg_pwm_set_output_pattern(struct pwm_chip *pwm_chip,
 
 	lpg->lut_written = true;
 	memcpy(lpg->ramp_config.pattern, percentages,
-			output_pattern->num_entries);
+			output_pattern->num_entries * sizeof(*percentages));
 	lpg->ramp_config.hi_idx = lpg->ramp_config.lo_idx +
 				output_pattern->num_entries - 1;
 
-	tmp = (u64)output_pattern->cycles_per_duty * period_ns;
+	if (output_pattern->cycles_per_duty > U64_MAX / period_ns) {
+		rc = -ERANGE;
+		goto err;
+	}
+	tmp = output_pattern->cycles_per_duty * period_ns;
 	do_div(tmp, NSEC_PER_MSEC);
+	if (tmp > 0xffff) {
+		rc = -ERANGE;
+		goto err;
+	}
 	lpg->ramp_config.step_ms = (u16)tmp;
 
 	rc = qpnp_lpg_set_ramp_config(lpg);
