@@ -26,6 +26,7 @@
 #include <linux/pwm.h>
 #include <linux/qpnp/qpnp-pbs.h>
 #include <linux/regmap.h>
+#include <linux/seq_file.h>
 #include <linux/slab.h>
 #include <linux/types.h>
 
@@ -886,20 +887,6 @@ static int qpnp_lpg_pwm_config(struct pwm_chip *pwm_chip,
 	return qpnp_lpg_config(lpg, (u64)duty_ns, (u64)period_ns);
 }
 
-static int qpnp_lpg_pwm_config_extend(struct pwm_chip *pwm_chip,
-		struct pwm_device *pwm, u64 duty_ns, u64 period_ns)
-{
-	struct qpnp_lpg_channel *lpg;
-
-	lpg = pwm_dev_to_qpnp_lpg(pwm_chip, pwm);
-	if (lpg == NULL) {
-		dev_err(pwm_chip->dev, "lpg not found\n");
-		return -ENODEV;
-	}
-
-	return qpnp_lpg_config(lpg, duty_ns, period_ns);
-};
-
 static int qpnp_lpg_pbs_trigger_enable(struct qpnp_lpg_channel *lpg, bool en)
 {
 	struct qpnp_lpg_chip *chip = lpg->chip;
@@ -1105,73 +1092,6 @@ static int qpnp_lpg_pwm_set_output_type(struct pwm_chip *pwm_chip,
 	return 0;
 }
 
-static int qpnp_lpg_pwm_set_output_pattern(struct pwm_chip *pwm_chip,
-	struct pwm_device *pwm, struct pwm_output_pattern *output_pattern)
-{
-	struct qpnp_lpg_channel *lpg;
-	u64 period_ns, duty_ns, tmp;
-	u32 *percentages;
-	int rc = 0, i;
-
-	lpg = pwm_dev_to_qpnp_lpg(pwm_chip, pwm);
-	if (lpg == NULL) {
-		dev_err(pwm_chip->dev, "lpg not found\n");
-		return -ENODEV;
-	}
-
-	if (output_pattern->num_entries > lpg->max_pattern_length) {
-		dev_err(lpg->chip->dev, "pattern length %d shouldn't exceed %d\n",
-				output_pattern->num_entries,
-				lpg->max_pattern_length);
-		return -EINVAL;
-	}
-
-	percentages = kcalloc(output_pattern->num_entries,
-				sizeof(u32), GFP_KERNEL);
-	if (!percentages)
-		return -ENOMEM;
-
-	period_ns = pwm_get_period_extend(pwm);
-	for (i = 0; i < output_pattern->num_entries; i++) {
-		duty_ns = output_pattern->duty_pattern[i];
-		if (duty_ns > period_ns) {
-			dev_err(lpg->chip->dev, "duty %lluns is larger than period %lluns\n",
-					duty_ns, period_ns);
-			goto err;
-		}
-		/* Translate the pattern in duty_ns to percentage */
-		tmp = (u64)duty_ns * 100;
-		percentages[i] = (u32)div64_u64(tmp, period_ns);
-	}
-
-	rc = qpnp_lpg_set_lut_pattern(lpg, percentages,
-			output_pattern->num_entries);
-	if (rc < 0) {
-		dev_err(lpg->chip->dev, "Set LUT pattern failed for LPG%d, rc=%d\n",
-				lpg->lpg_idx, rc);
-		goto err;
-	}
-
-	lpg->lut_written = true;
-	memcpy(lpg->ramp_config.pattern, percentages,
-			output_pattern->num_entries);
-	lpg->ramp_config.hi_idx = lpg->ramp_config.lo_idx +
-				output_pattern->num_entries - 1;
-
-	tmp = (u64)output_pattern->cycles_per_duty * period_ns;
-	do_div(tmp, NSEC_PER_MSEC);
-	lpg->ramp_config.step_ms = (u16)tmp;
-
-	rc = qpnp_lpg_set_ramp_config(lpg);
-	if (rc < 0)
-		dev_err(pwm_chip->dev, "Config LPG%d ramping failed, rc=%d\n",
-				lpg->lpg_idx, rc);
-err:
-	kfree(percentages);
-
-	return rc;
-}
-
 static int qpnp_lpg_pwm_enable(struct pwm_chip *pwm_chip,
 				struct pwm_device *pwm)
 {
@@ -1255,87 +1175,12 @@ static int qpnp_lpg_pwm_output_types_supported(struct pwm_chip *pwm_chip,
 	return type;
 }
 
-#ifdef CONFIG_DEBUG_FS
-static void qpnp_lpg_pwm_dbg_show(struct pwm_chip *pwm_chip, struct seq_file *s)
-{
-	struct qpnp_lpg_channel *lpg;
-	struct lpg_pwm_config *cfg;
-	struct lpg_ramp_config *ramp;
-	struct pwm_device *pwm;
-	int i, j;
-
-	for (i = 0; i < pwm_chip->npwm; i++) {
-		pwm = &pwm_chip->pwms[i];
-
-		lpg = pwm_dev_to_qpnp_lpg(pwm_chip, pwm);
-		if (lpg == NULL) {
-			dev_err(pwm_chip->dev, "lpg not found\n");
-			return;
-		}
-
-		if (test_bit(PWMF_REQUESTED, &pwm->flags)) {
-			seq_printf(s, "LPG %d is requested by %s\n",
-					lpg->lpg_idx + 1, pwm->label);
-		} else {
-			seq_printf(s, "LPG %d is free\n",
-					lpg->lpg_idx + 1);
-			continue;
-		}
-
-		if (pwm_is_enabled(pwm)) {
-			seq_puts(s, "  enabled\n");
-		} else {
-			seq_puts(s, "  disabled\n");
-			continue;
-		}
-
-		cfg = &lpg->pwm_config;
-		seq_printf(s, "     clk = %dHz\n", cfg->pwm_clk);
-		seq_printf(s, "     pwm_size = %d\n", cfg->pwm_size);
-		seq_printf(s, "     prediv = %d\n", cfg->prediv);
-		seq_printf(s, "     exponent = %d\n", cfg->clk_exp);
-		seq_printf(s, "     pwm_value = %d\n", cfg->pwm_value);
-		seq_printf(s, "  Requested period: %lluns, best period = %lluns\n",
-			pwm_get_period_extend(pwm), cfg->best_period_ns);
-
-		ramp = &lpg->ramp_config;
-		if (pwm_get_output_type(pwm) == PWM_OUTPUT_MODULATED) {
-			seq_puts(s, "  ramping duty percentages:");
-			for (j = 0; j < ramp->pattern_length; j++)
-				seq_printf(s, " %d", ramp->pattern[j]);
-			seq_puts(s, "\n");
-			seq_printf(s, "  ramping time per step: %dms\n",
-					ramp->step_ms);
-			seq_printf(s, "  ramping low index: %d\n",
-					ramp->lo_idx);
-			seq_printf(s, "  ramping high index: %d\n",
-					ramp->hi_idx);
-			seq_printf(s, "  ramping from low to high: %d\n",
-					ramp->ramp_dir_low_to_hi);
-			seq_printf(s, "  ramping pattern repeat: %d\n",
-					ramp->pattern_repeat);
-			seq_printf(s, "  ramping toggle: %d\n",
-					ramp->toggle);
-			seq_printf(s, "  ramping pause count at low index: %d\n",
-					ramp->pause_lo_count);
-			seq_printf(s, "  ramping pause count at high index: %d\n",
-					ramp->pause_hi_count);
-		}
-	}
-}
-#endif
 
 static const struct pwm_ops qpnp_lpg_pwm_ops = {
 	.config = qpnp_lpg_pwm_config,
-	.config_extend = qpnp_lpg_pwm_config_extend,
 	.get_output_type_supported = qpnp_lpg_pwm_output_types_supported,
-	.set_output_type = qpnp_lpg_pwm_set_output_type,
-	.set_output_pattern = qpnp_lpg_pwm_set_output_pattern,
 	.enable = qpnp_lpg_pwm_enable,
 	.disable = qpnp_lpg_pwm_disable,
-#ifdef CONFIG_DEBUG_FS
-	.dbg_show = qpnp_lpg_pwm_dbg_show,
-#endif
 	.owner = THIS_MODULE,
 };
 
