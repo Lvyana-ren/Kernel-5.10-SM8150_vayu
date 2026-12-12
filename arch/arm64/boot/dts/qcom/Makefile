@@ -45,4 +45,6 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-mtp.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-mtp.dtb
 
 # Xen downstream SM8150 base plus the vayu board plugin overlay.
+# Export base-DTB labels so the vayu plugin overlay can resolve its external fixups.
+DTC_FLAGS_sm8150-xiaomi += -@
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-xiaomi.dtb vayu-sm8150-overlay.dtb
