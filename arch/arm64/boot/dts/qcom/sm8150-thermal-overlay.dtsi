@@ -18,8 +18,8 @@
 			trip0_bat {
 				trip = <&pm8150b_trip0>;
 				cooling-device =
-					<&pm8150b_charger (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&pm8150b_charger THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip1_bat {
 				trip = <&pm8150b_trip1>;
@@ -35,50 +35,50 @@
 			trip0_cpu0 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU0 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU0 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu1 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU1 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU1 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu2 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU2 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU2 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu3 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU3 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU3 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu4 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU4 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU4 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu5 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU5 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU5 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu6 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU6 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU6 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip0_cpu7 {
 				trip = <&pm8150_trip0>;
 				cooling-device =
-					<&CPU7 (THERMAL_MAX_LIMIT-1)
-						(THERMAL_MAX_LIMIT-1)>;
+					<&CPU7 THERMAL_MAX_LIMIT_MINUS_ONE
+						THERMAL_MAX_LIMIT_MINUS_ONE>;
 			};
 			trip1_cpu1 {
 				trip = <&pm8150_trip1>;
