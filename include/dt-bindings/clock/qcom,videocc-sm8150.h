@@ -12,7 +12,8 @@
 #define VIDEO_CC_MVS0_CORE_CLK		2
 #define VIDEO_CC_MVS1_CORE_CLK		3
 #define VIDEO_CC_MVSC_CORE_CLK		4
-#define VIDEO_CC_PLL0			5
+#define VIDEO_CC_XO_CLK			5
+#define VIDEO_CC_PLL0			6
 
 /* VIDEO_CC Resets */
 #define VIDEO_CC_MVSC_CORE_CLK_BCR	0
