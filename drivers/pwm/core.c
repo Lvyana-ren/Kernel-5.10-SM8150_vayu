@@ -637,6 +637,10 @@ int pwm_apply_state(struct pwm_device *pwm, const struct pwm_state *state)
 		 * the channel is already enabled.
 		 */
 		if (state->output_type != pwm->state.output_type) {
+			if (!(pwm_get_output_type_supported(pwm) &
+			      state->output_type))
+				return -EINVAL;
+
 			if (!chip->ops->set_output_type)
 				return -ENOTSUPP;
 
