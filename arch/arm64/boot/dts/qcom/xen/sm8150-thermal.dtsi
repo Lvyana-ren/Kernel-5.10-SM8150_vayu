@@ -578,8 +578,8 @@
 			};
 			gpu_vdd_cdev {
 				trip = <&cpu17_trip>;
-				cooling-device = <&msm_gpu (THERMAL_MAX_LIMIT-2)
-							(THERMAL_MAX_LIMIT-2)>;
+				cooling-device = <&msm_gpu 0xfffffffd
+							0xfffffffd>;
 			};
 		};
 	};
@@ -641,8 +641,8 @@
 			};
 			gpu_vdd_cdev {
 				trip = <&gpuss0_trip>;
-				cooling-device = <&msm_gpu (THERMAL_MAX_LIMIT-2)
-							(THERMAL_MAX_LIMIT-2)>;
+				cooling-device = <&msm_gpu 0xfffffffd
+							0xfffffffd>;
 			};
 		};
 	};
@@ -704,8 +704,8 @@
 			};
 			gpu_vdd_cdev {
 				trip = <&camera_trip>;
-				cooling-device = <&msm_gpu (THERMAL_MAX_LIMIT-2)
-							(THERMAL_MAX_LIMIT-2)>;
+				cooling-device = <&msm_gpu 0xfffffffd
+							0xfffffffd>;
 			};
 		};
 	};
@@ -767,8 +767,8 @@
 			};
 			gpu_vdd_cdev {
 				trip = <&mdms_trip>;
-				cooling-device = <&msm_gpu (THERMAL_MAX_LIMIT-2)
-							(THERMAL_MAX_LIMIT-2)>;
+				cooling-device = <&msm_gpu 0xfffffffd
+							0xfffffffd>;
 			};
 		};
 	};
@@ -840,25 +840,25 @@
 				trip = <&pop_trip>;
 				cooling-device =
 					<&CPU4 THERMAL_NO_LIMIT
-						(THERMAL_MAX_LIMIT-1)>;
+						0xfffffffe>;
 			};
 			pop_cdev5 {
 				trip = <&pop_trip>;
 				cooling-device =
 					<&CPU5 THERMAL_NO_LIMIT
-						(THERMAL_MAX_LIMIT-1)>;
+						0xfffffffe>;
 			};
 			pop_cdev6 {
 				trip = <&pop_trip>;
 				cooling-device =
 					<&CPU6 THERMAL_NO_LIMIT
-						(THERMAL_MAX_LIMIT-1)>;
+						0xfffffffe>;
 			};
 			pop_cdev7 {
 				trip = <&pop_trip>;
 				cooling-device =
 					<&CPU7 THERMAL_NO_LIMIT
-						(THERMAL_MAX_LIMIT-1)>;
+						0xfffffffe>;
 			};
 		};
 	};
