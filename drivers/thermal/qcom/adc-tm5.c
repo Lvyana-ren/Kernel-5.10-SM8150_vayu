@@ -72,6 +72,10 @@
 #define ADC_TM_Mn_DATA1(n)			((n * 2) + 0xa1)
 #define ADC_TM_DATA_SHIFT			8
 
+/* Private ADC-TM trip selectors; not Thermal Framework trip types. */
+#define ADC_TM5_TRIP_CONFIGURABLE_HI	0
+#define ADC_TM5_TRIP_CONFIGURABLE_LOW	1
+
 static struct adc_tm_trip_reg_type adc_tm_ch_data[] = {
 	[ADC_TM_CHAN0] = {ADC_TM_M0_ADC_CH_SEL_CTL},
 	[ADC_TM_CHAN1] = {ADC_TM_M1_ADC_CH_SEL_CTL},
@@ -740,7 +744,7 @@ static int adc_tm5_activate_trip_type(struct adc_tm_sensor *adc_tm,
 	}
 
 	switch (trip) {
-	case THERMAL_TRIP_CONFIGURABLE_HI:
+	case ADC_TM5_TRIP_CONFIGURABLE_HI:
 		/* low_thr (lower voltage) for higher temp */
 		ret = adc_tm5_reg_update(chip,
 				ADC_TM_Mn_EN(btm_chan_idx),
@@ -748,7 +752,7 @@ static int adc_tm5_activate_trip_type(struct adc_tm_sensor *adc_tm,
 		if (ret)
 			pr_err("channel:%x failed\n", btm_chan);
 	break;
-	case THERMAL_TRIP_CONFIGURABLE_LOW:
+	case ADC_TM5_TRIP_CONFIGURABLE_LOW:
 		/* high_thr (higher voltage) for cooler temp */
 		ret = adc_tm5_reg_update(chip,
 				ADC_TM_Mn_EN(btm_chan_idx),
@@ -830,7 +834,7 @@ static int adc_tm5_set_trip_temp(struct adc_tm_sensor *sensor,
 		}
 
 		ret = adc_tm5_activate_trip_type(sensor,
-				THERMAL_TRIP_CONFIGURABLE_HI,
+				ADC_TM5_TRIP_CONFIGURABLE_HI,
 				THERMAL_DEVICE_ENABLED);
 		if (ret) {
 			pr_err("adc-tm warm activation failed\n");
@@ -838,7 +842,7 @@ static int adc_tm5_set_trip_temp(struct adc_tm_sensor *sensor,
 		}
 	} else {
 		ret = adc_tm5_activate_trip_type(sensor,
-				THERMAL_TRIP_CONFIGURABLE_HI,
+				ADC_TM5_TRIP_CONFIGURABLE_HI,
 				THERMAL_DEVICE_DISABLED);
 		if (ret) {
 			pr_err("adc-tm warm deactivation failed\n");
@@ -855,7 +859,7 @@ static int adc_tm5_set_trip_temp(struct adc_tm_sensor *sensor,
 		}
 
 		ret = adc_tm5_activate_trip_type(sensor,
-				THERMAL_TRIP_CONFIGURABLE_LOW,
+				ADC_TM5_TRIP_CONFIGURABLE_LOW,
 				THERMAL_DEVICE_ENABLED);
 		if (ret) {
 			pr_err("adc-tm cool activation failed\n");
@@ -863,7 +867,7 @@ static int adc_tm5_set_trip_temp(struct adc_tm_sensor *sensor,
 		}
 	} else {
 		ret = adc_tm5_activate_trip_type(sensor,
-				THERMAL_TRIP_CONFIGURABLE_LOW,
+				ADC_TM5_TRIP_CONFIGURABLE_LOW,
 				THERMAL_DEVICE_DISABLED);
 		if (ret) {
 			pr_err("adc-tm cool deactivation failed\n");
@@ -908,8 +912,6 @@ static irqreturn_t adc_tm5_handler(int irq, void *data)
 
 	while (i < chip->dt_channels) {
 		bool upper_set = false, lower_set = false;
-		u8 data_low = 0, data_high = 0;
-		u16 code = 0;
 		int temp;
 
 		if (!chip->sensor[i].non_thermal &&
@@ -925,17 +927,6 @@ static irqreturn_t adc_tm5_handler(int irq, void *data)
 				i++;
 				continue;
 			}
-			ret = adc_tm5_read_reg(chip, ADC_TM_Mn_DATA0(i),
-						&data_low, 1);
-			if (ret)
-				pr_err("adc_tm data_low read failed with %d\n",
-							ret);
-			ret = adc_tm5_read_reg(chip, ADC_TM_Mn_DATA1(i),
-						&data_high, 1);
-			if (ret)
-				pr_err("adc_tm data_high read failed with %d\n",
-							ret);
-			code = ((data_high << ADC_TM_DATA_SHIFT) | data_low);
 		}
 
 		spin_lock_irqsave(&chip->adc_tm_lock, flags);
@@ -970,10 +961,13 @@ fail:
 			 * the appropriate trips.
 			 */
 			pr_debug("notifying of_thermal\n");
-			temp = therm_fwd_scale((int64_t)code,
-						ADC_HC_VDD_REF, chip->data);
-			of_thermal_handle_trip_temp(chip->sensor[i].tzd,
-						temp);
+			/*
+			 * Linux 5.10 has no of_thermal_handle_trip_temp().
+			 * Notify the thermal core to re-read the sensor and
+			 * evaluate the updated trip window through set_trips().
+			 */
+			thermal_zone_device_update(chip->sensor[i].tzd,
+						  THERMAL_EVENT_TEMP_SAMPLE);
 		} else {
 			if (lower_set) {
 				ret = adc_tm5_reg_update(chip,
