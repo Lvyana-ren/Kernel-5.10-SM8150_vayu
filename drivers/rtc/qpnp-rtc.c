@@ -101,12 +101,13 @@ static int
 qpnp_rtc_set_time(struct device *dev, struct rtc_time *tm)
 {
 	int rc;
-	unsigned long secs, irq_flags;
+	time64_t secs;
+	unsigned long irq_flags;
 	u8 value[4], reg = 0, alarm_enabled = 0, ctrl_reg;
 	u8 rtc_disabled = 0, rtc_ctrl_reg;
 	struct qpnp_rtc *rtc_dd = dev_get_drvdata(dev);
 
-	rtc_tm_to_time(tm, &secs);
+	secs = rtc_tm_to_time64(tm);
 
 	value[0] = secs & 0xFF;
 	value[1] = (secs >> 8) & 0xFF;
@@ -231,7 +232,7 @@ qpnp_rtc_read_time(struct device *dev, struct rtc_time *tm)
 {
 	int rc;
 	u8 value[4], reg;
-	unsigned long secs;
+	time64_t secs;
 	struct qpnp_rtc *rtc_dd = dev_get_drvdata(dev);
 
 	rc = qpnp_read_wrapper(rtc_dd, value,
@@ -265,7 +266,7 @@ qpnp_rtc_read_time(struct device *dev, struct rtc_time *tm)
 
 	secs = TO_SECS(value);
 
-	rtc_time_to_tm(secs, tm);
+	rtc_time64_to_tm(secs, tm);
 
 	rc = rtc_valid_tm(tm);
 	if (rc) {
@@ -285,11 +286,12 @@ qpnp_rtc_set_alarm(struct device *dev, struct rtc_wkalrm *alarm)
 {
 	int rc;
 	u8 value[4], ctrl_reg;
-	unsigned long secs, secs_rtc, irq_flags;
+	time64_t secs, secs_rtc;
+	unsigned long irq_flags;
 	struct qpnp_rtc *rtc_dd = dev_get_drvdata(dev);
 	struct rtc_time rtc_tm;
 
-	rtc_tm_to_time(&alarm->time, &secs);
+	secs = rtc_tm_to_time64(&alarm->time);
 
 	/*
 	 * Read the current RTC time and verify if the alarm time is in the
@@ -301,7 +303,7 @@ qpnp_rtc_set_alarm(struct device *dev, struct rtc_wkalrm *alarm)
 		return -EINVAL;
 	}
 
-	rtc_tm_to_time(&rtc_tm, &secs_rtc);
+	secs_rtc = rtc_tm_to_time64(&rtc_tm);
 	if (secs < secs_rtc) {
 		dev_err(dev, "Trying to set alarm in the past\n");
 		return -EINVAL;
@@ -361,7 +363,7 @@ qpnp_rtc_read_alarm(struct device *dev, struct rtc_wkalrm *alarm)
 	}
 
 	secs = TO_SECS(value);
-	rtc_time_to_tm(secs, &alarm->time);
+	rtc_time64_to_tm(secs, &alarm->time);
 
 	rc = rtc_valid_tm(&alarm->time);
 	if (rc) {
@@ -599,7 +601,7 @@ static int qpnp_rtc_probe(struct platform_device *pdev)
 	dev_set_drvdata(&pdev->dev, rtc_dd);
 
 	/* Register the RTC device */
-	rtc_dd->rtc = rtc_device_register("qpnp_rtc", &pdev->dev,
+	rtc_dd->rtc = devm_rtc_device_register(&pdev->dev, "qpnp_rtc",
 					  rtc_ops, THIS_MODULE);
 	if (IS_ERR(rtc_dd->rtc)) {
 		dev_err(&pdev->dev, "%s: RTC registration failed (%ld)\n",
@@ -625,7 +627,7 @@ static int qpnp_rtc_probe(struct platform_device *pdev)
 	return 0;
 
 fail_req_irq:
-	rtc_device_unregister(rtc_dd->rtc);
+	/* RTC registration is managed by devm_rtc_device_register(). */
 fail_rtc_enable:
 	dev_set_drvdata(&pdev->dev, NULL);
 
@@ -638,7 +640,6 @@ static int qpnp_rtc_remove(struct platform_device *pdev)
 
 	device_init_wakeup(&pdev->dev, 0);
 	free_irq(rtc_dd->rtc_alarm_irq, rtc_dd);
-	rtc_device_unregister(rtc_dd->rtc);
 	dev_set_drvdata(&pdev->dev, NULL);
 
 	return 0;
