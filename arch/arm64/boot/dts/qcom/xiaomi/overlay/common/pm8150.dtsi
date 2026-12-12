@@ -1,3 +1,6 @@
+#include <dt-bindings/input/qcom,qpnp-power-on.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
 &spmi_bus {
 	qcom,pm8150@0 {
 		qcom,power-on@800 {
