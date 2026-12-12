@@ -70,18 +70,25 @@ jobs:
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
+          fdtget -l arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb /__symbols__ \
+            | tee xen-base-symbols.txt
+          test -s xen-base-symbols.txt
 
-      - name: Build vayu Xiaomi SM8150 plugin overlay
+      - name: Build and validate vayu Xiaomi SM8150 plugin overlay
         id: vayu_dtb
         run: |
           set -o pipefail
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/vayu-sm8150-overlay.dtb 2>&1 | tee vayu-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
+          fdtget -l arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb /__fixups__ \
+            | tee vayu-overlay-fixups.txt
+          test -s vayu-overlay-fixups.txt
           fdtoverlay -i arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
             -o arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb \
             arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb
+          fdtget -t s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb / compatible
 
       - name: Build Xiaomi charger driver directory
         if: ${{ always() && steps.config.outcome == 'success' }}
@@ -94,11 +101,15 @@ jobs:
         if: always()
         run: |
           mkdir -p validation-artifacts
-          cp -f .config resolved-config.txt kernel-build.log xen-base-dtb-build.log vayu-dtb-build.log charger-driver-build.log validation-artifacts/ 2>/dev/null || true
+          cp -f .config resolved-config.txt kernel-build.log xen-base-dtb-build.log \
+            vayu-dtb-build.log charger-driver-build.log xen-base-symbols.txt \
+            vayu-overlay-fixups.txt validation-artifacts/ 2>/dev/null || true
           cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
-          cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb validation-artifacts/ 2>/dev/null || true
-          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
-          find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb validation-artifacts/ 2>/dev/null || true
+          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \\; 2>/dev/null || true
+          find drivers/power/supply/ti -maxdepth 1 -type f \\( -name '*.ko' -o -name '*.o' \\) -exec cp --parents {} validation-artifacts/ \\; 2>/dev/null || true
 
       - name: Upload validation artifacts
         if: always()
