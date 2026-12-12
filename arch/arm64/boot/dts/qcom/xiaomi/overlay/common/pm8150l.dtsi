@@ -1,3 +1,6 @@
+#include <dt-bindings/iio/qcom,spmi-vadc.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
 &pm8150l_gpios {
 	interrupts = <0x4 0xc0 0 IRQ_TYPE_NONE>,
 			<0x4 0xc1 0 IRQ_TYPE_NONE>,
