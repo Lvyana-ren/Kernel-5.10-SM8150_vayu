@@ -60,6 +60,18 @@ enum pwm_output_type {
 	PWM_OUTPUT_MODULATED = 1 << 1,
 };
 
+/**
+ * struct pwm_output_pattern - PWM duty pattern for MODULATED duty type
+ * @duty_pattern: PWM duty cycles in the pattern for duty modulation
+ * @num_entries: number of entries in the pattern
+ * @cycles_per_duty: number of PWM period cycles an entry stays at
+ */
+struct pwm_output_pattern {
+	u64 *duty_pattern;
+	unsigned int num_entries;
+	u64 cycles_per_duty;
+};
+
 /*
  * struct pwm_state - state of a PWM channel
  * @period: PWM period (in nanoseconds)
@@ -72,6 +84,7 @@ struct pwm_state {
 	u64 duty_cycle;
 	enum pwm_polarity polarity;
 	enum pwm_output_type output_type;
+	struct pwm_output_pattern *output_pattern;
 	bool enabled;
 };
 
@@ -128,6 +141,21 @@ static inline void pwm_set_period(struct pwm_device *pwm, u64 period)
 		pwm->state.period = period;
 }
 
+static inline void pwm_set_period_extend(struct pwm_device *pwm, u64 period)
+{
+	if (pwm)
+		pwm->state.period = period;
+}
+
+static inline u64 pwm_get_period_extend(const struct pwm_device *pwm)
+{
+	struct pwm_state state;
+
+	pwm_get_state(pwm, &state);
+
+	return state.period;
+}
+
 static inline u64 pwm_get_period(const struct pwm_device *pwm)
 {
 	struct pwm_state state;
@@ -144,6 +172,21 @@ static inline void pwm_set_duty_cycle(struct pwm_device *pwm, unsigned int duty)
 }
 
 static inline u64 pwm_get_duty_cycle(const struct pwm_device *pwm)
+{
+	struct pwm_state state;
+
+	pwm_get_state(pwm, &state);
+
+	return state.duty_cycle;
+}
+
+static inline void pwm_set_duty_cycle_extend(struct pwm_device *pwm, u64 duty)
+{
+	if (pwm)
+		pwm->state.duty_cycle = duty;
+}
+
+static inline u64 pwm_get_duty_cycle_extend(const struct pwm_device *pwm)
 {
 	struct pwm_state state;
 
@@ -169,6 +212,12 @@ static inline enum pwm_output_type pwm_get_output_type(
 	pwm_get_state(pwm, &state);
 
 	return state.output_type;
+}
+
+static inline struct pwm_output_pattern *pwm_get_output_pattern(
+		struct pwm_device *pwm)
+{
+	return pwm ? pwm->state.output_pattern : NULL;
 }
 
 static inline void pwm_get_args(const struct pwm_device *pwm,
@@ -302,6 +351,17 @@ struct pwm_ops {
 	int (*enable)(struct pwm_chip *chip, struct pwm_device *pwm);
 	void (*disable)(struct pwm_chip *chip, struct pwm_device *pwm);
 
+	/* Qualcomm extended PWM features used by LPG/LUT controllers. */
+	int (*config_extend)(struct pwm_chip *chip, struct pwm_device *pwm,
+			     u64 duty_ns, u64 period_ns);
+	int (*set_output_type)(struct pwm_chip *chip, struct pwm_device *pwm,
+			       enum pwm_output_type output_type);
+	int (*set_output_pattern)(struct pwm_chip *chip, struct pwm_device *pwm,
+				  struct pwm_output_pattern *output_pattern);
+#ifdef CONFIG_DEBUG_FS
+	void (*dbg_show)(struct pwm_chip *chip, struct seq_file *s);
+#endif
+
 	ANDROID_KABI_RESERVE(1);
 };
 
@@ -376,6 +436,23 @@ static inline int pwm_get_output_type_supported(struct pwm_device *pwm)
  *
  * Returns: 0 on success or a negative error code on failure.
  */
+static inline int pwm_config_extend(struct pwm_device *pwm, u64 duty_ns,
+				    u64 period_ns)
+{
+	struct pwm_state state;
+
+	if (!pwm || !period_ns || duty_ns > period_ns)
+		return -EINVAL;
+
+	pwm_get_state(pwm, &state);
+	if (state.duty_cycle == duty_ns && state.period == period_ns)
+		return 0;
+
+	state.duty_cycle = duty_ns;
+	state.period = period_ns;
+	return pwm_apply_state(pwm, &state);
+}
+
 static inline int pwm_config(struct pwm_device *pwm, int duty_ns,
 			     int period_ns)
 {
