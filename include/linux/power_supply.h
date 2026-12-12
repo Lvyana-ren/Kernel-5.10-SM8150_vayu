@@ -181,6 +181,10 @@ enum power_supply_property {
 
 	/* Qualcomm vendor extension used by PMIC power-off sequencing. */
 	POWER_SUPPLY_PROP_SET_SHIP_MODE,
+	/* Qualcomm extensions used by the QPNP flash and fuel-gauge drivers. */
+	POWER_SUPPLY_PROP_RESISTANCE,
+	POWER_SUPPLY_PROP_FLASH_TRIGGER,
+	POWER_SUPPLY_PROP_FLASH_ACTIVE,
 };
 
 enum power_supply_type {
