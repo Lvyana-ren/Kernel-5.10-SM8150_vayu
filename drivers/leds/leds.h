@@ -35,4 +35,32 @@ extern struct list_head leds_list;
 extern struct list_head trigger_list;
 extern const char * const led_colors[LED_COLOR_ID_MAX];
 
+#ifdef CONFIG_LEDS_TRIGGERS
+/* Find the LED class device associated with a simple trigger. */
+static inline struct led_classdev *trigger_to_lcdev(struct led_trigger *trig)
+{
+	struct led_classdev *led_cdev;
+
+	if (!trig)
+		return NULL;
+
+	read_lock(&trig->leddev_list_lock);
+	list_for_each_entry(led_cdev, &trig->led_cdevs, trig_list) {
+		if (led_cdev->default_trigger &&
+		    !strcmp(led_cdev->default_trigger, trig->name)) {
+			read_unlock(&trig->leddev_list_lock);
+			return led_cdev;
+		}
+	}
+	read_unlock(&trig->leddev_list_lock);
+
+	return NULL;
+}
+#else
+static inline struct led_classdev *trigger_to_lcdev(struct led_trigger *trig)
+{
+	return NULL;
+}
+#endif
+
 #endif	/* __LEDS_H_INCLUDED */
