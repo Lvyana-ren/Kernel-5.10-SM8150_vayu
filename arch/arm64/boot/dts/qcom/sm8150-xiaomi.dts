@@ -14,12 +14,14 @@
 
 /*
  * Keep the Xen downstream SM8150 hardware description isolated from the
- * ACK 5.10 upstream DTSI namespace.  The files under xen/ are imported as
- * a coherent donor set; do not mix their PMIC/SoC labels with ACK DTSI.
+ * ACK 5.10 upstream DTSI namespace.  Match the Xen donor's base/overlay
+ * split: PMIC devices and their board-specific configuration are provided
+ * by the Xiaomi overlay's sm8150-pmic-overlay.dtsi include, not duplicated
+ * in the base DTB.  This keeps the base symbol namespace consistent with
+ * the donor and allows the Vayu plugin overlay to resolve its fixups.
  */
 #include "xen/sm8150.dtsi"
 #include "xen/xiaomi/base/sm8150.dtsi"
-#include "xen/sm8150-pmic-overlay.dtsi"
 
 / {
 	model = "Xiaomi SM8150 platform (Xen downstream DTS base)";
