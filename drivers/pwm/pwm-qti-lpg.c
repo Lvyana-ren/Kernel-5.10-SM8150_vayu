@@ -26,6 +26,7 @@
 #include <linux/pwm.h>
 #include <linux/qpnp/qpnp-pbs.h>
 #include <linux/regmap.h>
+#include <linux/seq_file.h>
 #include <linux/slab.h>
 #include <linux/types.h>
 
