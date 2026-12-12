@@ -130,7 +130,7 @@
 			};
 
 			vref_1p25 {
-				reg = <ADC_1P25VREF>;
+				reg = <VADC_REF_1250MV>;
 				label = "vref_1p25";
 				qcom,pre-scaling = <1 1>;
 			};
