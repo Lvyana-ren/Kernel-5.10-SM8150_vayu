@@ -1,4 +1,4 @@
-#include "../../../xen/sm8150.dtsi"
+#include "../../../xen/sm8150-audio.dtsi"
 
 &snd_9360 {
 	status = "disabled";
