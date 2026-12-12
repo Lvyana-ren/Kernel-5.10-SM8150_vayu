@@ -935,8 +935,8 @@
 			cpu00_cdev {
 				trip = <&cpu00_config>;
 				cooling-device =
-					<&CPU0 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU0 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -958,8 +958,8 @@
 			cpu01_cdev {
 				trip = <&cpu01_config>;
 				cooling-device =
-					<&CPU1 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU1 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -981,8 +981,8 @@
 			cpu02_cdev {
 				trip = <&cpu02_config>;
 				cooling-device =
-					<&CPU2 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU2 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1004,8 +1004,8 @@
 			cpu03_cdev {
 				trip = <&cpu03_config>;
 				cooling-device =
-					<&CPU3 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU3 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1027,8 +1027,8 @@
 			cpu10_cdev {
 				trip = <&cpu10_config>;
 				cooling-device =
-					<&CPU4 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU4 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1050,8 +1050,8 @@
 			cpu11_cdev {
 				trip = <&cpu11_config>;
 				cooling-device =
-					<&CPU5 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU5 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1073,8 +1073,8 @@
 			cpu12_cdev {
 				trip = <&cpu12_config>;
 				cooling-device =
-					<&CPU6 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU6 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1096,8 +1096,8 @@
 			cpu13_cdev {
 				trip = <&cpu13_config>;
 				cooling-device =
-					<&CPU7 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU7 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1119,8 +1119,8 @@
 			cpu14_cdev {
 				trip = <&cpu14_config>;
 				cooling-device =
-					<&CPU4 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU4 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1142,8 +1142,8 @@
 			cpu15_cdev {
 				trip = <&cpu15_config>;
 				cooling-device =
-					<&CPU5 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU5 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1165,8 +1165,8 @@
 			cpu16_cdev {
 				trip = <&cpu16_config>;
 				cooling-device =
-					<&CPU6 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU6 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
@@ -1188,8 +1188,8 @@
 			cpu17_cdev {
 				trip = <&cpu17_config>;
 				cooling-device =
-					<&CPU7 THERMAL_MAX_LIMIT
-						THERMAL_MAX_LIMIT>;
+					<&CPU7 0xffffffff
+						0xffffffff>;
 			};
 		};
 	};
