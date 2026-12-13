@@ -930,6 +930,15 @@ config LEDS_ACER_A500
 	  This option enables support for the Power Button LED of
 	  Acer Iconia Tab A500.
 
+config LEDS_QPNP_FLASH_V2
+	tristate "QPNP PMIC flash LED support"
+	depends on LEDS_CLASS && MFD_SPMI_PMIC
+	select LEDS_TRIGGERS
+
+config LEDS_QTI_TRI_LED
+	tristate "QTI PMIC tri-LED support"
+	depends on LEDS_CLASS && MFD_SPMI_PMIC && PWM && OF
+
 comment "LED Triggers"
 source "drivers/leds/trigger/Kconfig"
 
