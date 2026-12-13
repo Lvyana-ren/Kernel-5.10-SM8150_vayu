@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-arm64:
-    name: Kconfig, Image.gz, vayu overlay and Xiaomi charger drivers
+    name: Kconfig, Image.gz, vayu overlay and Xen PMIC driver ports
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     steps:
@@ -93,12 +93,14 @@ jobs:
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb
           fdtget -t s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb / compatible
 
-      - name: Build available Qualcomm power-supply driver directory
+      - name: Build Xen-derived QPNP and Qualcomm driver families
         if: ${{ always() && steps.config.outcome == 'success' }}
         run: |
           set -o pipefail
-          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            drivers/power/supply/qcom/ 2>&1 | tee qcom-power-build.log
+          for dir in drivers/of/ drivers/soc/qcom/ drivers/rtc/ drivers/input/misc/ drivers/regulator/ drivers/leds/ drivers/power/supply/qcom/; do
+            name=$(echo "$dir" | tr '/' '-' )
+            make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- "$dir" 2>&1 | tee "${name}-build.log"
+          done
 
       - name: Collect logs and build outputs
         if: always()
@@ -106,7 +108,9 @@ jobs:
           mkdir -p validation-artifacts
           cp -f .config resolved-config.txt kernel-build.log xen-base-dtb-build.log \
             vayu-dtb-build.log qcom-power-build.log xen-base-symbols.txt \
-            vayu-overlay-fixups.txt validation-artifacts/ 2>/dev/null || true
+            vayu-overlay-fixups.txt drivers-of--build.log drivers-soc-qcom--build.log \
+            drivers-rtc--build.log drivers-input-misc--build.log drivers-regulator--build.log \
+            drivers-leds--build.log drivers-power-supply-qcom--build.log validation-artifacts/ 2>/dev/null || true
           cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
           cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
             arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb \
