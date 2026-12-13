@@ -6,3 +6,18 @@ config QCOM_PMIC_VOTER
 	  Enable the Qualcomm PMIC voter framework used by downstream charger
 	  policy drivers to arbitrate current, voltage and enable votes.
 	  This framework is staged for Xiaomi vayu charge-policy integration.
+
+config QPNP_FG_GEN4
+	tristate "QPNP GEN4 fuel gauge driver"
+	depends on MFD_SPMI_PMIC
+	select OF_BATTERYDATA
+	select QCOM_PMIC_VOTER
+	help
+	  Enable the Qualcomm QPNP GEN4 fuel gauge used by the SM8150 PM8150B.
+
+config QPNP_SMB5
+	tristate "SMB5 Battery Charger"
+	depends on MFD_SPMI_PMIC
+	select QCOM_PMIC_VOTER
+	help
+	  Enable the Qualcomm SMB5 charger peripheral used by the SM8150 PM8150B.
