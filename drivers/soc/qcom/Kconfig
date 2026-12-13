@@ -223,4 +223,10 @@ config QPNP_PBS
 	help
 	  Support software PBS trigger events on Qualcomm QPNP PMICs.
 
+config QPNP_REVID
+	tristate "QPNP PMIC revision ID driver"
+	depends on SPMI
+	help
+	  Read PMIC revision and subtype information from Qualcomm QPNP PMICs.
+
 endmenu
