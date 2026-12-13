@@ -939,6 +939,8 @@ config LEDS_QPNP_FLASH_V2
 config LEDS_QPNP_HAPTICS
 	tristate "QPNP PMIC haptics support"
 	depends on LEDS_CLASS && MFD_SPMI_PMIC
+	select QPNP_MISC
+	select QPNP_REVID
 
 config LEDS_QTI_TRI_LED
 	tristate "QTI PMIC tri-LED support"
