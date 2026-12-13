@@ -1,0 +1,124 @@
+name: Zerion vayu build validation
+
+on:
+  pull_request:
+    branches:
+      - 5.10-vayu-xiaomi-port
+  push:
+    branches:
+      - zerion-5.10-xen-hw-port
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zerion-vayu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-arm64:
+    name: Kconfig, Image.gz, vayu overlay and Xiaomi charger drivers
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex build-essential gcc-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu libssl-dev libelf-dev dwarves python3 device-tree-compiler
+
+      - name: Record toolchain and kernel version
+        run: |
+          make --version
+          aarch64-linux-gnu-gcc --version
+          make ARCH=arm64 kernelversion
+
+      - name: Resolve vayu configuration
+        id: config
+        run: |
+          set -euxo pipefail
+          make ARCH=arm64 defconfig
+          ARCH=arm64 scripts/kconfig/merge_config.sh -m .config \
+            arch/arm64/configs/vayu_zerion_stage1.fragment
+          scripts/config --file .config --module CHARGER_LN8000
+          scripts/config --file .config --module BQ2597X_CHARGE_PUMP
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          grep -E '^(CONFIG_(ARCH_QCOM|SPMI_MSM_PMIC_ARB|QCOM_COMMAND_DB|QCOM_RPMHPD|QTI_BCL_PMIC5|QTI_BCL_SOC_DRIVER|SCSI_UFS_QCOM|CHARGER_LN8000|BQ2597X_CHARGE_PUMP)=)' .config | tee resolved-config.txt
+          for symbol in ARCH_QCOM SPMI_MSM_PMIC_ARB QCOM_COMMAND_DB QCOM_RPMHPD QTI_BCL_PMIC5 QTI_BCL_SOC_DRIVER SCSI_UFS_QCOM; do
+            grep -q "^CONFIG_${symbol}=y$" .config || { echo "CONFIG_${symbol} did not resolve to y"; exit 1; }
+          done
+          grep -q '^CONFIG_CHARGER_LN8000=m$' .config
+          grep -q '^CONFIG_BQ2597X_CHARGE_PUMP=m$' .config
+
+      - name: Build ARM64 kernel image
+        id: image
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz 2>&1 | tee kernel-build.log
+          test -s arch/arm64/boot/Image.gz
+
+      - name: Build Xen-derived Xiaomi SM8150 base DTB
+        id: xen_base_dtb
+        run: |
+          set -o pipefail
+          # -@ is required to emit __symbols__, which the vayu plugin overlay
+          # needs for resolving its external label references.
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS="-@" \
+            qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
+          test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
+          fdtget -p arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb /__symbols__ \
+            | tee xen-base-symbols.txt
+          test -s xen-base-symbols.txt
+
+      - name: Build and validate vayu Xiaomi SM8150 plugin overlay
+        id: vayu_dtb
+        run: |
+          set -o pipefail
+          # -@ emits __fixups__ in the overlay and __symbols__ in the base DTB.
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS="-@" \
+            qcom/vayu-sm8150-overlay.dtb 2>&1 | tee vayu-dtb-build.log
+          test -s arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
+          fdtget -p arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb /__fixups__ \
+            | tee vayu-overlay-fixups.txt
+          test -s vayu-overlay-fixups.txt
+          fdtoverlay -i arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
+            -o arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
+          test -s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb
+          fdtget -t s arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb / compatible
+
+      - name: Build available Qualcomm power-supply driver directory
+        if: ${{ always() && steps.config.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            drivers/power/supply/qcom/ 2>&1 | tee qcom-power-build.log
+
+      - name: Collect logs and build outputs
+        if: always()
+        run: |
+          mkdir -p validation-artifacts
+          cp -f .config resolved-config.txt kernel-build.log xen-base-dtb-build.log \
+            vayu-dtb-build.log qcom-power-build.log xen-base-symbols.txt \
+            vayu-overlay-fixups.txt validation-artifacts/ 2>/dev/null || true
+          cp -f arch/arm64/boot/Image.gz validation-artifacts/ 2>/dev/null || true
+          cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb \
+            arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb validation-artifacts/ 2>/dev/null || true
+          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerion-vayu-build-validation
+          path: validation-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
