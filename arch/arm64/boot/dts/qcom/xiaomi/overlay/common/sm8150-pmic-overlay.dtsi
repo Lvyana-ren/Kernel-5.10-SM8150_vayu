@@ -1,4 +1,4 @@
-#include "../../../sm8150-pmic-overlay.dtsi"
+#include "../../base/downstream/sm8150-pmic-overlay.dtsi"
 
 #include "pm8150.dtsi"
 #include "pm8150b.dtsi"
