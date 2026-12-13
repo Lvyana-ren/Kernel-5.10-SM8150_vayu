@@ -19,6 +19,7 @@
 #include "xiaomi/base/downstream/pm8150b.dtsi"
 #include "xiaomi/base/downstream/pm8150l.dtsi"
 #include "xiaomi/base/downstream/sm8150-audio.dtsi"
+#include "sm8150-audio-overlay.dtsi"
 #include "xiaomi/base/sm8150.dtsi"
 
 / {
