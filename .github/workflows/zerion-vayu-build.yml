@@ -67,10 +67,11 @@ jobs:
         id: xen_base_dtb
         run: |
           set -o pipefail
-          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+          # -@ is required to emit __symbols__, which the vayu plugin overlay
+          # needs for resolving its external label references.
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS="-@" \
             qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
-          # __symbols__ stores symbol names as properties, not child nodes.
           fdtget -p arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb /__symbols__ \
             | tee xen-base-symbols.txt
           test -s xen-base-symbols.txt
@@ -79,11 +80,10 @@ jobs:
         id: vayu_dtb
         run: |
           set -o pipefail
-          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+          # -@ emits __fixups__ in the overlay and __symbols__ in the base DTB.
+          make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS="-@" \
             qcom/vayu-sm8150-overlay.dtb 2>&1 | tee vayu-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
-          # __fixups__ also stores unresolved base labels as properties.
-          # -l lists child nodes and returns an empty result for this valid node.
           fdtget -p arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb /__fixups__ \
             | tee vayu-overlay-fixups.txt
           test -s vayu-overlay-fixups.txt
@@ -111,8 +111,8 @@ jobs:
           cp -f arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
             arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb \
             arch/arm64/boot/dts/qcom/vayu-sm8150-merged.dtb validation-artifacts/ 2>/dev/null || true
-          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \\; 2>/dev/null || true
-          find drivers/power/supply/ti -maxdepth 1 -type f \\( -name '*.ko' -o -name '*.o' \\) -exec cp --parents {} validation-artifacts/ \\; 2>/dev/null || true
+          find arch/arm64/boot/dts -type f -name '*.dtbo' -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
+          find drivers/power/supply/ti -maxdepth 1 -type f \( -name '*.ko' -o -name '*.o' \) -exec cp --parents {} validation-artifacts/ \; 2>/dev/null || true
 
       - name: Upload validation artifacts
         if: always()
