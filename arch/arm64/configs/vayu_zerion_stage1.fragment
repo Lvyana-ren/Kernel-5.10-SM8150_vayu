@@ -1,0 +1,91 @@
+# Xen Zerion vayu stage-1 configuration fragment
+# Merge on top of the ACK 5.10 generic defconfig, then run olddefconfig.
+#
+# Qualcomm PMIC transport and RPMh Command DB dependency chain
+CONFIG_SPMI=y
+CONFIG_SPMI_MSM_PMIC_ARB=y
+CONFIG_OF_RESERVED_MEM=y
+CONFIG_QCOM_COMMAND_DB=y
+CONFIG_QCOM_RPMH=y
+CONFIG_QCOM_RPMHPD=y
+CONFIG_REGULATOR_QCOM_RPMH=y
+CONFIG_REGULATOR_QCOM_SPMI=y
+
+# Qualcomm battery-current / thermal sensors (Xen vayu donor reference)
+CONFIG_QTI_BCL_PMIC5=y
+CONFIG_QTI_BCL_SOC_DRIVER=y
+
+# Keep Qualcomm UFS available during early boot
+CONFIG_SCSI_UFSHCD=y
+CONFIG_SCSI_UFSHCD_PLATFORM=y
+CONFIG_SCSI_UFS_QCOM=y
+
+# Existing ACK SM8150 baseline should retain these:
+# CONFIG_ARM_QCOM_CPUFREQ_HW=y
+# CONFIG_SM_GCC_8150=y
+# CONFIG_SM_GPUCC_8150=y
+# CONFIG_QCOM_QFPROM=y
+
+# KGSL is deliberately NOT enabled here.
+# See Documentation/vayu/KGSL_A640_PORT_STATUS.md for build and
+# hardware validation gates before enabling CONFIG_QCOM_KGSL.
+
+# QPNP PMIC power-key / reset / PBS support
+CONFIG_INPUT=y
+CONFIG_INPUT_MISC=y
+CONFIG_REGULATOR=y
+CONFIG_INPUT_QPNP_POWER_ON=y
+CONFIG_QPNP_PBS=y
+
+# PMIC RTC exposed by the Xen SM8150 PMIC description
+CONFIG_RTC_CLASS=y
+CONFIG_RTC_DRV_QPNP=y
+
+# SM8150 core platform controllers used by the Xen vayu DTS
+CONFIG_MFD_SPMI_PMIC=y
+CONFIG_QCOM_QFPROM=y
+CONFIG_QCOM_TSENS=y
+CONFIG_QCOM_SPMI_TEMP_ALARM=y
+CONFIG_QCOM_SPMI_VADC=y
+CONFIG_QCOM_SPMI_ADC5=y
+CONFIG_QCOM_SPMI_IADC=y
+CONFIG_QTI_ADC_TM=y
+CONFIG_SPMI_PMIC_CLKDIV=y
+
+# SM8150 clocks, interconnect, pinctrl and serial engines
+CONFIG_COMMON_CLK_QCOM=y
+CONFIG_SM_GCC_8150=y
+CONFIG_SM_GPUCC_8150=y
+CONFIG_SM_VIDEOCC_8150=y
+CONFIG_INTERCONNECT_QCOM=y
+CONFIG_INTERCONNECT_QCOM_SM8150=y
+CONFIG_PINCTRL_SM8150=y
+CONFIG_PINCTRL_QCOM_SPMI_PMIC=y
+CONFIG_QCOM_GENI_SE=y
+CONFIG_I2C_QCOM_GENI=y
+CONFIG_SPI_QCOM_GENI=y
+CONFIG_SERIAL_QCOM_GENI=y
+
+# SM8150 USB PHY and DWC3 controller
+CONFIG_PHY_QCOM_QMP=y
+CONFIG_PHY_QCOM_QUSB2=y
+CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_QCOM=y
+
+# Qualcomm shared-memory and low-level platform services
+CONFIG_QCOM_LLCC=y
+CONFIG_QCOM_SMEM=y
+CONFIG_QCOM_SMEM_STATE=y
+CONFIG_QCOM_SMP2P=y
+
+# PMIC light-pulse, notification LED and haptics peripherals
+CONFIG_PWM=y
+CONFIG_PWM_QTI_LPG=y
+CONFIG_LEDS_CLASS=y
+CONFIG_LEDS_QTI_TRI_LED=y
+CONFIG_INPUT_QTI_HAPTICS=y
+
+# PMIC revision ID and flash LED peripheral
+CONFIG_QPNP_REVID=y
+CONFIG_LEDS_QPNP_FLASH_V2=y
