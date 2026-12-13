@@ -2153,7 +2153,8 @@ static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
 	int reason_index_offset = 0;
 	unsigned int pon_sts = 0;
 	u16 poff_sts = 0;
-	int rc, index;
+	int rc, index, boot_reason;
+	bool cold_boot;
 
 	/* Read PON_PERPH_SUBTYPE register to get PON type */
 	rc = qpnp_pon_read(pon, QPNP_PON_PERPH_SUBTYPE(pon), &reg);
@@ -2193,10 +2194,12 @@ static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
 	if (rc)
 		return rc;
 
-	if (sys_reset)
+	if (sys_reset) {
 		boot_reason = ffs(pon_sts);
-
-	index = ffs(pon_sts) - 1;
+		index = boot_reason - 1;
+	} else {
+		index = ffs(pon_sts) - 1;
+	}
 	cold_boot = sys_reset_dev ? !_qpnp_pon_is_warm_reset(sys_reset_dev)
 				  : !_qpnp_pon_is_warm_reset(pon);
 	if (index >= ARRAY_SIZE(qpnp_pon_reason) || index < 0) {

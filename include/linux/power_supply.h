@@ -178,6 +178,8 @@ enum power_supply_property {
 	POWER_SUPPLY_PROP_MODEL_NAME,
 	POWER_SUPPLY_PROP_MANUFACTURER,
 	POWER_SUPPLY_PROP_SERIAL_NUMBER,
+	/* Qualcomm downstream extension used by QPNP PON / SMB5. */
+	POWER_SUPPLY_PROP_SET_SHIP_MODE,
 };
 
 enum power_supply_type {
