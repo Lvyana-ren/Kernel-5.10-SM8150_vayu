@@ -70,7 +70,8 @@ jobs:
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sm8150-xiaomi.dtb 2>&1 | tee xen-base-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb
-          fdtget -l arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb /__symbols__ \
+          # __symbols__ stores symbol names as properties, not child nodes.
+          fdtget -p arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb /__symbols__ \
             | tee xen-base-symbols.txt
           test -s xen-base-symbols.txt
 
@@ -81,7 +82,9 @@ jobs:
           make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/vayu-sm8150-overlay.dtb 2>&1 | tee vayu-dtb-build.log
           test -s arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb
-          fdtget -l arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb /__fixups__ \
+          # __fixups__ also stores unresolved base labels as properties.
+          # -l lists child nodes and returns an empty result for this valid node.
+          fdtget -p arch/arm64/boot/dts/qcom/vayu-sm8150-overlay.dtb /__fixups__ \
             | tee vayu-overlay-fixups.txt
           test -s vayu-overlay-fixups.txt
           fdtoverlay -i arch/arm64/boot/dts/qcom/sm8150-xiaomi.dtb \
