@@ -1,4 +1,3 @@
-#include "../../../sm8150-audio-overlay.dtsi"
 
 &snd_9360 {
 	status = "disabled";
