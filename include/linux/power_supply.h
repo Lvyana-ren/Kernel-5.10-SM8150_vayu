@@ -180,6 +180,10 @@ enum power_supply_property {
 	POWER_SUPPLY_PROP_SERIAL_NUMBER,
 	/* Qualcomm downstream extension used by QPNP PON / SMB5. */
 	POWER_SUPPLY_PROP_SET_SHIP_MODE,
+	/* Qualcomm downstream extensions used by QPNP flash LED. */
+	POWER_SUPPLY_PROP_RESISTANCE,
+	POWER_SUPPLY_PROP_FLASH_TRIGGER,
+	POWER_SUPPLY_PROP_FLASH_ACTIVE,
 };
 
 enum power_supply_type {
