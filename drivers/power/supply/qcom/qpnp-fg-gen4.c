@@ -13,6 +13,8 @@
 #define pr_fmt(fmt)	"FG: %s: " fmt, __func__
 
 #include <linux/alarmtimer.h>
+#include <linux/timekeeping.h>
+#include <linux/syscalls.h>
 #include <linux/irq.h>
 #include <linux/ktime.h>
 #include <linux/nvmem-consumer.h>
@@ -2447,7 +2449,6 @@ static int qpnp_fg_gen4_load_profile(struct fg_gen4_chip *chip)
 
 static bool is_sdam_cookie_set(struct fg_gen4_chip *chip)
 {
-	struct fg_dev *fg = &chip->fg;
 	int rc;
 	u8 cookie;
 
@@ -2458,13 +2459,12 @@ static bool is_sdam_cookie_set(struct fg_gen4_chip *chip)
 		return false;
 	}
 
-	fg_dbg(fg, FG_STATUS, "cookie: %x\n", cookie);
+	pr_debug("fg-gen4: SDAM cookie: %x\n", cookie);
 	return (cookie == SDAM_COOKIE);
 }
 
 static void fg_gen4_clear_sdam(struct fg_gen4_chip *chip)
 {
-	struct fg_dev *fg = &chip->fg;
 	u8 buf[SDAM_FG_PARAM_LENGTH] = { 0 };
 	int rc;
 
@@ -2477,7 +2477,7 @@ static void fg_gen4_clear_sdam(struct fg_gen4_chip *chip)
 	if (rc < 0)
 		pr_err("Error in clearing SDAM rc=%d\n", rc);
 	else
-		fg_dbg(fg, FG_STATUS, "Cleared SDAM\n");
+		pr_debug("fg-gen4: Cleared SDAM\n");
 }
 
 static void fg_gen4_post_profile_load(struct fg_gen4_chip *chip)
@@ -3414,7 +3414,6 @@ static void fg_gen4_write_scale_msoc(struct fg_gen4_chip *chip)
 
 static void fg_gen4_exit_soc_scale(struct fg_gen4_chip *chip)
 {
-	struct fg_dev *fg = &chip->fg;
 
 	if (chip->soc_scale_mode) {
 		alarm_cancel(&chip->soc_scale_alarm_timer);
@@ -3426,8 +3425,8 @@ static void fg_gen4_exit_soc_scale(struct fg_gen4_chip *chip)
 	}
 
 	chip->soc_scale_mode = false;
-	fg_dbg(fg, FG_FVSS, "Exit FVSS mode, work_status=%d\n",
-				work_busy(&chip->soc_scale_work));
+	pr_debug("fg-gen4: Exit FVSS mode, work_status=%d\n",
+		 work_busy(&chip->soc_scale_work));
 }
 
 static int fg_gen4_validate_soc_scale_mode(struct fg_gen4_chip *chip)
@@ -3704,9 +3703,7 @@ static irqreturn_t fg_batt_missing_irq_handler(int irq, void *data)
 
 static irqreturn_t fg_batt_temp_irq_handler(int irq, void *data)
 {
-	struct fg_dev *fg = data;
-
-	fg_dbg(fg, FG_IRQ, "irq %d triggered\n", irq);
+	pr_debug("fg-gen4: battery temperature irq %d triggered\n", irq);
 	return IRQ_HANDLED;
 }
 
@@ -3904,9 +3901,7 @@ static irqreturn_t fg_empty_soc_irq_handler(int irq, void *data)
 
 static irqreturn_t fg_soc_irq_handler(int irq, void *data)
 {
-	struct fg_dev *fg = data;
-
-	fg_dbg(fg, FG_IRQ, "irq %d triggered\n", irq);
+	pr_debug("fg-gen4: SOC irq %d triggered\n", irq);
 	return IRQ_HANDLED;
 }
 
@@ -4283,7 +4278,7 @@ static void pl_enable_work(struct work_struct *work)
 static void vbat_sync_work(struct work_struct *work)
 {
 	pr_err("sys_sync:vbat_sync_work\n");
-	sys_sync();
+	ksys_sync();
 }
 
 #ifdef CONFIG_BATT_VERIFY_BY_DS28E16
@@ -5506,7 +5501,6 @@ static int fg_gen4_ttf_awake_voter(void *data, bool val)
 
 static int fg_wait_for_mem_attn(struct fg_gen4_chip *chip)
 {
-	struct fg_dev *fg = &chip->fg;
 	int rc, retries = 2;
 	ktime_t now;
 	s64 time_us;
@@ -6932,15 +6926,15 @@ static void empty_restart_fg_work(struct work_struct *work)
 	}
 }
 
-static int calculate_delta_time(struct timespec *time_stamp, int *delta_time_s)
+static int calculate_delta_time(u64 *time_stamp, int *delta_time_s)
 {
-	struct timespec now_time;
+	u64 now_time;
 
 	/* default to delta time = 0 if anything fails */
 	*delta_time_s = 0;
 
-	get_monotonic_boottime(&now_time);
-	*delta_time_s = (now_time.tv_sec - time_stamp->tv_sec);
+	now_time = ktime_get_boottime_seconds();
+	*delta_time_s = (int)(now_time - *time_stamp);
 
 	/* remember this time */
 	*time_stamp = now_time;
@@ -6990,7 +6984,7 @@ static void fg_battery_soc_smooth_tracking(struct fg_gen4_chip *chip)
 	int last_batt_soc = fg->param.batt_soc;
 	int time_since_last_change_sec;
 
-	struct timespec last_change_time = fg->param.last_soc_change_time;
+	u64 last_change_time = fg->param.last_soc_change_time;
 
 	calculate_delta_time(&last_change_time, &time_since_last_change_sec);
 
