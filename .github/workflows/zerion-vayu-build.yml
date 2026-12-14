@@ -1,9 +1,6 @@
 name: Zerion vayu build validation
 
 on:
-  pull_request:
-    branches:
-      - 5.10-vayu-xiaomi-port
   push:
     branches:
       - zerion-5.10-xen-hw-port
