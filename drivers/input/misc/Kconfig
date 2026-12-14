@@ -870,6 +870,12 @@ config INPUT_STPMIC1_ONKEY
 	  module will be called stpmic1_onkey.
 
 
+config INPUT_QPNP_POWER_ON
+	tristate "QPNP PMIC Power-on support"
+	depends on SPMI
+	help
+	  Support power-key reporting and reset features on Qualcomm QPNP PMICs.
+
 # Xiaomi vendor haptics and keyboard interfaces
 source "drivers/input/misc/aw8697_haptic_xm/Kconfig"
 source "drivers/input/misc/xiaomi_keyboard/Kconfig"

@@ -217,4 +217,16 @@ config QCOM_APR
 	  application processor and QDSP6. APR is
 	  used by audio driver to configure QDSP6
 	  ASM, ADM and AFE modules.
+config QPNP_PBS
+	tristate "PBS trigger support for QPNP PMIC"
+	depends on SPMI
+	help
+	  Support software PBS trigger events on Qualcomm QPNP PMICs.
+
+config QPNP_REVID
+	tristate "QPNP PMIC revision ID driver"
+	depends on SPMI
+	help
+	  Read PMIC revision and subtype information from Qualcomm QPNP PMICs.
+
 endmenu

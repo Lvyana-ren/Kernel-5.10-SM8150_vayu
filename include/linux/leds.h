@@ -79,6 +79,10 @@ struct led_classdev {
 #define LED_BRIGHT_HW_CHANGED	BIT(21)
 #define LED_RETAIN_AT_SHUTDOWN	BIT(22)
 #define LED_INIT_DEFAULT_TRIGGER BIT(23)
+/* Qualcomm downstream drivers use this as a trigger-retention hint. */
+#ifndef LED_KEEP_TRIGGER
+#define LED_KEEP_TRIGGER BIT(24)
+#endif
 
 	/* set_brightness_work / blink_timer flags, atomic, private. */
 	unsigned long		work_flags;

@@ -1289,5 +1289,26 @@ config REGULATOR_QCOM_LABIBB
 	  boost regulator and IBB can be used as a negative boost regulator
 	  for LCD display panel.
 
+config REGULATOR_QPNP_AMOLED
+	tristate "QPNP AMOLED regulator support"
+	depends on SPMI
+	select QPNP_REVID
+
+config REGULATOR_QPNP_LABIBB
+	tristate "QPNP LAB/IBB regulator support"
+	depends on SPMI
+	select QPNP_REVID
+
+config REGULATOR_QPNP_LCDB
+	tristate "QPNP LCDB regulator support"
+	depends on SPMI
+	select QPNP_REVID
+
+config REGULATOR_QPNP_OLEDB
+	tristate "QPNP OLEDB regulator support"
+	depends on SPMI
+	select QPNP_PBS
+	select QPNP_REVID
+
 endif
 
