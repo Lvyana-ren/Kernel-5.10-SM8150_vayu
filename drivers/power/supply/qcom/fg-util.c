@@ -1584,19 +1584,17 @@ static int fg_sram_debugfs_create(struct fg_dev *fg)
 
 	dbgfs_data.fg = fg;
 
-	file = debugfs_create_u32("count", dfs_mode, dfs_sram,
-					&(dbgfs_data.cnt));
-	if (!file) {
-		pr_err("error creating 'count' entry\n");
-		goto err_remove_fs;
-	}
+	/*
+	 * Linux 5.10 exposes debugfs_create_u32() and
+	 * debugfs_create_x32() as void helpers. They cannot be used
+	 * as dentry-returning error checks; keep the SRAM debugfs
+	 * interface and let debugfs handle unavailable entries.
+	 */
+	debugfs_create_u32("count", dfs_mode, dfs_sram,
+			   &dbgfs_data.cnt);
 
-	file = debugfs_create_x32("address", dfs_mode, dfs_sram,
-					&(dbgfs_data.addr));
-	if (!file) {
-		pr_err("error creating 'address' entry\n");
-		goto err_remove_fs;
-	}
+	debugfs_create_x32("address", dfs_mode, dfs_sram,
+			   &dbgfs_data.addr);
 
 	file = debugfs_create_file("data", dfs_mode, dfs_sram, &dbgfs_data,
 					&fg_sram_dfs_reg_fops);
