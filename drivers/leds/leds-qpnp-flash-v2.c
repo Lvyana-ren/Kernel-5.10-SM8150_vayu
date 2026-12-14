@@ -1716,6 +1716,21 @@ static int qpnp_flash_led_regulator_control(struct led_classdev *led_cdev,
 	return 0;
 }
 
+/* Linux 5.10 does not expose Qualcomm's trigger_to_lcdev() helper. */
+static struct led_classdev *qpnp_trigger_to_led_cdev(struct led_trigger *trig)
+{
+	struct led_classdev *led_cdev = NULL;
+	unsigned long flags;
+
+	read_lock_irqsave(&trig->leddev_list_lock, flags);
+	if (!list_empty(&trig->led_cdevs))
+		led_cdev = list_first_entry(&trig->led_cdevs,
+					    struct led_classdev, trig_list);
+	read_unlock_irqrestore(&trig->leddev_list_lock, flags);
+
+	return led_cdev;
+}
+
 int qpnp_flash_led_prepare(struct led_trigger *trig, int options,
 					int *max_current)
 {
@@ -1727,7 +1742,7 @@ int qpnp_flash_led_prepare(struct led_trigger *trig, int options,
 		return -EINVAL;
 	}
 
-	led_cdev = trigger_to_lcdev(trig);
+	led_cdev = qpnp_trigger_to_led_cdev(trig);
 	if (!led_cdev) {
 		pr_err("Invalid led_cdev in trigger %s\n", trig->name);
 		return -EINVAL;
