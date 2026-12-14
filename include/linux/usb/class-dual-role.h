@@ -2,6 +2,8 @@
 #define __LINUX_CLASS_DUAL_ROLE_H__
 
 #include <linux/workqueue.h>
+#include <linux/err.h>
+#include <linux/kconfig.h>
 #include <linux/errno.h>
 #include <linux/types.h>
 
