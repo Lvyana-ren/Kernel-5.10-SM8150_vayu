@@ -1352,7 +1352,8 @@ static int smb5_usb_set_prop(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_PD_AUTHENTICATION:
 		chg->pd_verifed = val->intval;
 		/*if set pd authentication auto set fastcharge mode*/
-		/*do not break here*/
+		/* intentional fallthrough: also apply fastcharge mode */
+		fallthrough;
 	case POWER_SUPPLY_PROP_FASTCHARGE_MODE:
 		power_supply_changed(chg->usb_psy);
 		if (chg->support_ffc) {
