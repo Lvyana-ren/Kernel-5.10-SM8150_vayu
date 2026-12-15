@@ -59,7 +59,6 @@ bool smblib_rsbux_low(struct smb_charger *chg, int r_thr);
 int smblib_get_prop_typec_mode(struct smb_charger *chg);
 
 static void update_sw_icl_max(struct smb_charger *chg, int pst);
-static int smblib_get_prop_typec_mode(struct smb_charger *chg);
 int smblib_get_prop_dfp_mode(struct smb_charger *chg);
 
 int smblib_read(struct smb_charger *chg, u16 addr, u8 *val)
@@ -5242,7 +5241,7 @@ static int smblib_get_prop_dfp_mode(struct smb_charger *chg)
 	return POWER_SUPPLY_TYPEC_NONE;
 }
 
-static int smblib_get_prop_typec_mode(struct smb_charger *chg)
+int smblib_get_prop_typec_mode(struct smb_charger *chg)
 {
 	int rc;
 	u8 stat;
