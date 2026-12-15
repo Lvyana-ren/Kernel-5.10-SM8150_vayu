@@ -94,9 +94,19 @@ jobs:
         if: ${{ always() && steps.config.outcome == 'success' }}
         run: |
           set -o pipefail
-          for dir in drivers/of/ drivers/soc/qcom/ drivers/misc/ drivers/rtc/ drivers/input/misc/ drivers/regulator/ drivers/leds/ drivers/power/supply/qcom/; do
-            name=$(echo "$dir" | tr '/' '-' )
+          # Build dependencies in order and retain each sub-build status.
+          for dir in drivers/of/ drivers/soc/qcom/ drivers/misc/ drivers/rtc/ \
+                    drivers/input/misc/ drivers/regulator/ drivers/leds/ \
+                    drivers/power/supply/qcom/; do
+            name=$(echo "$dir" | tr '/' '-')
+            set +e
             make -j2 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- "$dir" 2>&1 | tee "${name}-build.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -ne 0 ]; then
+              echo "Sub-build failed: $dir (exit $rc)"
+              exit "$rc"
+            fi
           done
 
       - name: Collect logs and build outputs
