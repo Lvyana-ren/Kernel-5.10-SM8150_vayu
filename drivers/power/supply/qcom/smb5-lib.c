@@ -5210,7 +5210,7 @@ int smblib_get_prop_ufp_mode(struct smb_charger *chg)
 	return POWER_SUPPLY_TYPEC_NONE;
 }
 
-static int smblib_get_prop_dfp_mode(struct smb_charger *chg)
+int smblib_get_prop_dfp_mode(struct smb_charger *chg)
 {
 	int rc;
 	u8 stat;
@@ -5928,6 +5928,7 @@ int smblib_set_prop_typec_power_role(struct smb_charger *chg,
 {
 	int rc = 0;
 	u8 power_role;
+	enum power_supply_typec_mode typec_mode;
 	bool snk_attached = false, src_attached = false, is_pr_lock = false;
 
 	if (chg->connector_type == POWER_SUPPLY_CONNECTOR_MICRO_USB)
