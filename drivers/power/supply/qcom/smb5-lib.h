@@ -1236,4 +1236,8 @@ struct usbpd *smb_get_usbpd(void);
 
 int smblib_init(struct smb_charger *chg);
 int smblib_deinit(struct smb_charger *chg);
+int smblib_get_prop_ufp_mode(struct smb_charger *chg);
+int smblib_get_prop_dfp_mode(struct smb_charger *chg);
+int smblib_get_prop_typec_mode(struct smb_charger *chg);
+
 #endif /* __SMB5_CHARGER_H */
