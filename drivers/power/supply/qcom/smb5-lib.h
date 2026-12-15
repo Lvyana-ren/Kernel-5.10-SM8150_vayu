@@ -12,6 +12,7 @@
 
 #ifndef __SMB5_CHARGER_H
 #define __SMB5_CHARGER_H
+#include <linux/power_supply.h>
 #include <linux/alarmtimer.h>
 #include <linux/ktime.h>
 #include <linux/types.h>
