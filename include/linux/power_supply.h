@@ -620,36 +620,6 @@ struct power_supply {
 	struct thermal_zone_device *tzd;
 	struct thermal_cooling_device *tcd;
 
-enum power_supply_typec_mode {
-	POWER_SUPPLY_TYPEC_NONE,
-
-	/* Acting as source */
-	POWER_SUPPLY_TYPEC_SINK,		/* Rd only */
-	POWER_SUPPLY_TYPEC_SINK_POWERED_CABLE,	/* Rd/Ra */
-	POWER_SUPPLY_TYPEC_SINK_DEBUG_ACCESSORY,/* Rd/Rd */
-	POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER,	/* Ra/Ra */
-	POWER_SUPPLY_TYPEC_POWERED_CABLE_ONLY,	/* Ra only */
-
-	/* Acting as sink */
-	POWER_SUPPLY_TYPEC_SOURCE_DEFAULT,	/* Rp default */
-	POWER_SUPPLY_TYPEC_SOURCE_MEDIUM,	/* Rp 1.5A */
-	POWER_SUPPLY_TYPEC_SOURCE_HIGH,		/* Rp 3A */
-	POWER_SUPPLY_TYPEC_NON_COMPLIANT,
-};
-
-enum power_supply_typec_src_rp {
-	POWER_SUPPLY_TYPEC_SRC_RP_STD,
-	POWER_SUPPLY_TYPEC_SRC_RP_1P5A,
-	POWER_SUPPLY_TYPEC_SRC_RP_3A
-};
-
-enum power_supply_typec_power_role {
-	POWER_SUPPLY_TYPEC_PR_NONE,		/* CC lines in high-Z */
-	POWER_SUPPLY_TYPEC_PR_DUAL,
-	POWER_SUPPLY_TYPEC_PR_SINK,
-	POWER_SUPPLY_TYPEC_PR_SOURCE,
-};
-
 #endif
 
 #ifdef CONFIG_LEDS_TRIGGERS
@@ -901,5 +871,36 @@ static inline int power_supply_add_hwmon_sysfs(struct power_supply *psy)
 static inline
 void power_supply_remove_hwmon_sysfs(struct power_supply *psy) {}
 #endif
+
+enum power_supply_typec_mode {
+	POWER_SUPPLY_TYPEC_NONE,
+
+	/* Acting as source */
+	POWER_SUPPLY_TYPEC_SINK,		/* Rd only */
+	POWER_SUPPLY_TYPEC_SINK_POWERED_CABLE,	/* Rd/Ra */
+	POWER_SUPPLY_TYPEC_SINK_DEBUG_ACCESSORY,/* Rd/Rd */
+	POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER,/* Ra/Ra */
+	POWER_SUPPLY_TYPEC_POWERED_CABLE_ONLY,	/* Ra only */
+
+	/* Acting as sink */
+	POWER_SUPPLY_TYPEC_SOURCE_DEFAULT,	/* Rp default */
+	POWER_SUPPLY_TYPEC_SOURCE_MEDIUM,	/* Rp 1.5A */
+	POWER_SUPPLY_TYPEC_SOURCE_HIGH,	/* Rp 3A */
+	POWER_SUPPLY_TYPEC_NON_COMPLIANT,
+};
+
+enum power_supply_typec_src_rp {
+	POWER_SUPPLY_TYPEC_SRC_RP_STD,
+	POWER_SUPPLY_TYPEC_SRC_RP_1P5A,
+	POWER_SUPPLY_TYPEC_SRC_RP_3A
+};
+
+enum power_supply_typec_power_role {
+	POWER_SUPPLY_TYPEC_PR_NONE,	/* CC lines in high-Z */
+	POWER_SUPPLY_TYPEC_PR_DUAL,
+	POWER_SUPPLY_TYPEC_PR_SINK,
+	POWER_SUPPLY_TYPEC_PR_SOURCE,
+};
+
 
 #endif /* __LINUX_POWER_SUPPLY_H__ */
