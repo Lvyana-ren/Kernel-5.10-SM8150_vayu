@@ -4842,6 +4842,7 @@ static int smblib_estimate_adaptor_voltage(struct smb_charger *chg,
 		break;
 	case POWER_SUPPLY_TYPE_USB_HVDCP_3P5:
 		step_uv = HVDCP3P5_STEP_UV;
+		fallthrough;
 	case POWER_SUPPLY_TYPE_USB_HVDCP_3:
 		val->intval = MICRO_5V + (step_uv * chg->pulse_cnt);
 		break;
@@ -5453,6 +5454,7 @@ int smblib_get_prop_input_voltage_settled(struct smb_charger *chg,
 	switch (chg->real_charger_type) {
 	case POWER_SUPPLY_TYPE_USB_HVDCP_3P5:
 		step_uv = HVDCP3P5_STEP_UV;
+		fallthrough;
 	case POWER_SUPPLY_TYPE_USB_HVDCP_3:
 		rc = smblib_get_pulse_cnt(chg, &pulses);
 		if (rc < 0) {
@@ -10084,10 +10086,6 @@ check_next:
 	schedule_delayed_work(&chg->charger_type_recheck,
 				msecs_to_jiffies(recheck_time));
 }
-
-static char *dr_mode_text[] = {
-	"ufp", "dfp", "none"
-};
 
 int smblib_force_dr_mode(struct smb_charger *chg, int mode)
 {
