@@ -351,6 +351,9 @@ static ssize_t dual_role_store_property(struct device *dev,
 	bool result = false;
 
 	dup_buf = kstrdupcase(buf, GFP_KERNEL, false);
+	if (!dup_buf)
+		return -ENOMEM;
+
 	switch (off) {
 	case DUAL_ROLE_PROP_MODE:
 		total = DUAL_ROLE_PROP_MODE_TOTAL;
@@ -366,9 +369,10 @@ static ssize_t dual_role_store_property(struct device *dev,
 		break;
 	case DUAL_ROLE_PROP_VCONN_SUPPLY:
 		ret = strtobool(dup_buf, &result);
+		if (ret)
+			goto error;
 		value = result;
-		if (!ret)
-			goto setprop;
+		goto setprop;
 	default:
 		ret = -EINVAL;
 		goto error;
