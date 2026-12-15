@@ -442,8 +442,14 @@ static irqreturn_t bcl_handle_irq(int irq, void *data)
 		pr_debug("Irq:%d triggered for bcl type:%s. status:%u\n",
 			irq, bcl_int_names[perph_data->type],
 			irq_status);
-		of_thermal_handle_trip_temp(perph_data->tz_dev,
-				perph_data->status_bit_idx);
+		/*
+		 * Linux 5.10 does not expose the downstream
+		 * of_thermal_handle_trip_temp() helper. Notify the thermal
+		 * core to re-evaluate the zone and its configured trips.
+		 */
+		if (perph_data->tz_dev)
+			thermal_zone_device_update(perph_data->tz_dev,
+						   THERMAL_EVENT_UNSPECIFIED);
 	}
 
 	return IRQ_HANDLED;
@@ -513,7 +519,6 @@ static void bcl_vbat_init(struct platform_device *pdev,
 	vbat->dev = bcl_perph;
 	vbat->ops.get_temp = bcl_read_vbat;
 	vbat->ops.set_trips = bcl_set_vbat;
-	vbat->ops.get_trip_temp = bcl_get_vbat_trip;
 	vbat->irq_num = 0;
 	vbat->irq_enabled = false;
 	vbat->tz_dev = thermal_zone_of_sensor_register(&pdev->dev,
