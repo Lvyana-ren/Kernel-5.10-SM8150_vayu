@@ -149,15 +149,6 @@ static int bcl_write_register(struct bcl_device *bcl_perph,
 	return ret;
 }
 
-static void convert_adc_to_vbat_thresh_val(int *val)
-{
-	/*
-	 * Threshold register is bit shifted from ADC MSB.
-	 * So the scaling factor is half.
-	 */
-	*val = (*val * BCL_VBAT_SCALING_UV) / 2000;
-}
-
 static void convert_adc_to_vbat_val(int *val)
 {
 	*val = (*val * BCL_VBAT_SCALING_UV) / 1000;
