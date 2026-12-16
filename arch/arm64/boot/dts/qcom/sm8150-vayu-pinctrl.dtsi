@@ -1,0 +1,113 @@
+/* Vayu pin states carried over from Xen and attached to the native
+ * Linux 5.10 SM8150 TLMM controller. Keep the controller itself native.
+ */
+
+&tlmm {
+	pmx_ts_int_suspend {
+		ts_int_suspend: ts_int_suspend {
+			mux { pins = "gpio122"; function = "gpio"; };
+			config {
+				pins = "gpio122";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+
+	pmx_ts_reset_suspend {
+		ts_reset_suspend: ts_reset_suspend {
+			mux { pins = "gpio54"; function = "gpio"; };
+			config {
+				pins = "gpio54";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+
+	nfc_enable {
+		nfc_enable_active: nfc_enable_active {
+			mux {
+				pins = "gpio41", "gpio42", "gpio48";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio41", "gpio42", "gpio48";
+				drive-strength = <2>;
+				bias-pull-up;
+			};
+		};
+		nfc_enable_suspend: nfc_enable_suspend {
+			mux {
+				pins = "gpio41", "gpio42", "gpio48";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio41", "gpio42", "gpio48";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
+
+	quat_aux_pcm {
+		quat_aux_pcm_sleep: quat_aux_pcm_sleep {
+			mux { pins = "gpio137", "gpio138"; function = "gpio"; };
+			config {
+				pins = "gpio137", "gpio138";
+				drive-strength = <2>;
+				bias-pull-down;
+				input-enable;
+			};
+		};
+		quat_aux_pcm_active: quat_aux_pcm_active {
+			mux { pins = "gpio137", "gpio138"; function = "qua_mi2s"; };
+			config {
+				pins = "gpio137", "gpio138";
+				drive-strength = <8>;
+				bias-disable;
+				output-high;
+			};
+		};
+	};
+
+	quat_aux_pcm_din {
+		quat_aux_pcm_din_sleep: quat_aux_pcm_din_sleep {
+			mux { pins = "gpio139"; function = "gpio"; };
+			config {
+				pins = "gpio139";
+				drive-strength = <2>;
+				bias-pull-down;
+				input-enable;
+			};
+		};
+		quat_aux_pcm_din_active: quat_aux_pcm_din_active {
+			mux { pins = "gpio139"; function = "qua_mi2s"; };
+			config {
+				pins = "gpio139";
+				drive-strength = <8>;
+				bias-disable;
+			};
+		};
+	};
+
+	quat_aux_pcm_dout {
+		quat_aux_pcm_dout_sleep: quat_aux_pcm_dout_sleep {
+			mux { pins = "gpio140"; function = "gpio"; };
+			config {
+				pins = "gpio140";
+				drive-strength = <2>;
+				bias-pull-down;
+				input-enable;
+			};
+		};
+		quat_aux_pcm_dout_active: quat_aux_pcm_dout_active {
+			mux { pins = "gpio140"; function = "qua_mi2s"; };
+			config {
+				pins = "gpio140";
+				drive-strength = <8>;
+				bias-disable;
+			};
+		};
+	};
+};
