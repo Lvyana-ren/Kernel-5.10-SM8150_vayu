@@ -560,7 +560,7 @@
 
 		mx_cdev: mx-cdev-lvl {
 			compatible = "qcom,regulator-cooling-device";
-			regulator-cdev-supply = <&VDD_MX_LEVEL>;
+			regulator-cdev-supply = <&pm8150l_s4_level>;
 			regulator-levels = <RPMH_REGULATOR_LEVEL_NOM
 					RPMH_REGULATOR_LEVEL_OFF>;
 			#cooling-cells = <2>;
@@ -573,7 +573,7 @@
 		mboxes = <&apps_rsc 0>;
 		qcom,resource-name = "mmcx.lvl";
 		pm8150l_s5_level-parent-supply = <&VDD_MX_MMCX_SUPPLY_LEVEL>;
-		proxy-supply = <&VDD_MMCX_LEVEL>;
+		proxy-supply = <&pm8150l_s5_level>;
 
 		pm8150l_s5_level: regulator-pm8150l-s5-level {
 			regulator-name = "pm8150l_s5_level";
@@ -615,7 +615,7 @@
 
 		mm_cx_cdev: mm-cx-cdev-lvl {
 			compatible = "qcom,regulator-cooling-device";
-			regulator-cdev-supply = <&VDD_MMCX_LEVEL_AO>;
+			regulator-cdev-supply = <&pm8150l_s5_level_AO>;
 			regulator-levels = <RPMH_REGULATOR_LEVEL_NOM
 					RPMH_REGULATOR_LEVEL_OFF>;
 			#cooling-cells = <2>;
@@ -627,8 +627,8 @@
 		compatible = "qcom,rpmh-arc-regulator";
 		mboxes = <&apps_rsc 0>;
 		qcom,resource-name = "cx.lvl";
-		pm8150l_s6_level-parent-supply = <&VDD_MX_LEVEL>;
-		pm8150l_s6_level_ao-parent-supply = <&VDD_MX_LEVEL_AO>;
+		pm8150l_s6_level-parent-supply = <&pm8150l_s4_level>;
+		pm8150l_s6_level_ao-parent-supply = <&pm8150l_s4_level_AO>;
 		proxy-supply = <&VDD_CX_MMCX_SUPPLY_LEVEL>;
 
 		pm8150l_s6_level: regulator-pm8150l-s6-level {
