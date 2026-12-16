@@ -13,6 +13,8 @@
 /dts-v1/;
 
 #include "sm8150.dtsi"
+#include "sm8150-regulator.dtsi"
+#include "sm8150-vayu-pinctrl.dtsi"
 
 /* Downstream PMIC and codec nodes required by the Vayu plugin overlay. */
 #include "xiaomi/base/downstream/pm8150.dtsi"
