@@ -12,9 +12,6 @@
 	};
 };
 
-/delete-node/ &pcie0_perst_default;
-/delete-node/ &pcie0_wake_default;
-
 &nfc_enable_active {
 	mux {
 		pins = "gpio41", "gpio48";
