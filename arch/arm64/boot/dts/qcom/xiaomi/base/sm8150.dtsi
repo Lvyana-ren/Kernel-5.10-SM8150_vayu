@@ -12,8 +12,6 @@
 
 
 
-&{/reserved-memory} {
-};
 
 &adsp_mem {
 	reg = <0x0 0x8be00000 0x0 0x2200000>;
