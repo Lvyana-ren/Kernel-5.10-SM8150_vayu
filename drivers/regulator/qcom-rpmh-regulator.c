@@ -187,7 +187,7 @@ struct rpmh_vreg;
  *				out of the AUX data found in command DB for a
  *				given ARC resource.  Note that the values in
  *				this array are equal to those read from AUX data
- *				+ RPMH_REGULATOR_LEVEL_OFFSET.
+ *				+ RPMH_ARC_LEVEL_OFFSET.
  * @level_count:		The number of valid entries in the level array
  * @always_wait_for_ack:	Boolean flag indicating if a request must always
  *				wait for an ACK from RPMh before continuing even
@@ -605,7 +605,7 @@ static void rpmh_regulator_handle_arc_enable(struct rpmh_aggr_vreg *aggr_vreg,
 	 * Mask the voltage level if "off" level is supported and the regulator
 	 * has not been enabled.
 	 */
-	if (aggr_vreg->level[0] == RPMH_REGULATOR_LEVEL_OFF) {
+	if (aggr_vreg->level[0] == RPMH_ARC_LEVEL_OFF) {
 		if (req->valid & BIT(RPMH_REGULATOR_REG_ARC_PSEUDO_ENABLE)) {
 			if (!req->reg[RPMH_REGULATOR_REG_ARC_PSEUDO_ENABLE])
 				req->reg[RPMH_REGULATOR_REG_ARC_LEVEL] = 0;
@@ -1312,7 +1312,7 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 		}
 
 		/* Add consumer offset to avoid voltage = 0. */
-		aggr_vreg->level[i] += RPMH_REGULATOR_LEVEL_OFFSET;
+		aggr_vreg->level[i] += RPMH_ARC_LEVEL_OFFSET;
 		aggr_vreg_debug(aggr_vreg, "ARC hlvl=%2d --> vlvl=%4u\n",
 				i, aggr_vreg->level[i]);
 	}
@@ -1744,7 +1744,7 @@ static int rpmh_regulator_init_vreg(struct rpmh_vreg *vreg)
 	 * off level.
 	 */
 	if (type == RPMH_REGULATOR_TYPE_ARC
-	    && vreg->aggr_vreg->level[0] != RPMH_REGULATOR_LEVEL_OFF) {
+	    && vreg->aggr_vreg->level[0] != RPMH_ARC_LEVEL_OFF) {
 		ops->enable = NULL;
 		ops->disable = NULL;
 		ops->is_enabled = NULL;
