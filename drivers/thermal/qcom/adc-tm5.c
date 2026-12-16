@@ -25,6 +25,14 @@
 #include "adc-tm.h"
 #include "../thermal_core.h"
 
+/*
+ * Qualcomm downstream thermal trip types. These are private to this
+ * driver's ADC-TM hardware trip programming and are not part of the
+ * upstream Linux 5.10 thermal UAPI.
+ */
+#define THERMAL_TRIP_CONFIGURABLE_HI	(THERMAL_TRIP_CRITICAL + 1)
+#define THERMAL_TRIP_CONFIGURABLE_LOW	(THERMAL_TRIP_CRITICAL + 2)
+
 #define ADC_TM_STATUS2				0x09
 #define ADC_TM_STATUS_LOW			0x0a
 #define ADC_TM_STATUS_HIGH			0x0b
@@ -972,8 +980,8 @@ fail:
 			pr_debug("notifying of_thermal\n");
 			temp = therm_fwd_scale((int64_t)code,
 						ADC_HC_VDD_REF, chip->data);
-			of_thermal_handle_trip_temp(chip->sensor[i].tzd,
-						temp);
+			thermal_zone_device_update(chip->sensor[i].tzd,
+						THERMAL_EVENT_UNSPECIFIED);
 		} else {
 			if (lower_set) {
 				ret = adc_tm5_reg_update(chip,
