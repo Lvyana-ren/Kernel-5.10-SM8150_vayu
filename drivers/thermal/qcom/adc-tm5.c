@@ -916,9 +916,6 @@ static irqreturn_t adc_tm5_handler(int irq, void *data)
 
 	while (i < chip->dt_channels) {
 		bool upper_set = false, lower_set = false;
-		u8 data_low = 0, data_high = 0;
-		u16 code = 0;
-		int temp;
 
 		if (!chip->sensor[i].non_thermal &&
 				IS_ERR(chip->sensor[i].tzd)) {
@@ -927,24 +924,6 @@ static irqreturn_t adc_tm5_handler(int irq, void *data)
 			continue;
 		}
 
-		if (!chip->sensor[i].non_thermal) {
-			ret = adc_tm5_get_temp(&chip->sensor[i], &temp);
-			if (ret < 0) {
-				i++;
-				continue;
-			}
-			ret = adc_tm5_read_reg(chip, ADC_TM_Mn_DATA0(i),
-						&data_low, 1);
-			if (ret)
-				pr_err("adc_tm data_low read failed with %d\n",
-							ret);
-			ret = adc_tm5_read_reg(chip, ADC_TM_Mn_DATA1(i),
-						&data_high, 1);
-			if (ret)
-				pr_err("adc_tm data_high read failed with %d\n",
-							ret);
-			code = ((data_high << ADC_TM_DATA_SHIFT) | data_low);
-		}
 
 		spin_lock_irqsave(&chip->adc_tm_lock, flags);
 
@@ -978,8 +957,6 @@ fail:
 			 * the appropriate trips.
 			 */
 			pr_debug("notifying of_thermal\n");
-			temp = therm_fwd_scale((int64_t)code,
-						ADC_HC_VDD_REF, chip->data);
 			thermal_zone_device_update(chip->sensor[i].tzd,
 						THERMAL_EVENT_UNSPECIFIED);
 		} else {
