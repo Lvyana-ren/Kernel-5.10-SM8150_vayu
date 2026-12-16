@@ -525,7 +525,7 @@
 		pm8150l_s4_mmcx_sup_level-parent-supply =
 						<&VDD_CX_MMCX_SUPPLY_LEVEL>;
 
-		VDD_MX_LEVEL: pm8150l_s4_level: regulator-pm8150l-s4-level {
+		pm8150l_s4_level: regulator-pm8150l-s4-level {
 			regulator-name = "pm8150l_s4_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
@@ -536,7 +536,7 @@
 				= <RPMH_REGULATOR_LEVEL_RETENTION>;
 		};
 
-		VDD_MX_LEVEL_AO: pm8150l_s4_level_ao: regulator-pm8150l-s4-level-ao {
+		pm8150l_s4_level_ao: regulator-pm8150l-s4-level-ao {
 			regulator-name = "pm8150l_s4_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
@@ -575,7 +575,7 @@
 		pm8150l_s5_level-parent-supply = <&VDD_MX_MMCX_SUPPLY_LEVEL>;
 		proxy-supply = <&VDD_MMCX_LEVEL>;
 
-		VDD_MMCX_LEVEL: pm8150l_s5_level: regulator-pm8150l-s5-level {
+		pm8150l_s5_level: regulator-pm8150l-s5-level {
 			regulator-name = "pm8150l_s5_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
@@ -591,7 +591,7 @@
 				   RPMH_REGULATOR_LEVEL_MAX>;
 		};
 
-		VDD_MMCX_LEVEL_AO: pm8150l_s5_level_ao: regulator-pm8150l-s5-level-ao {
+		pm8150l_s5_level_ao: regulator-pm8150l-s5-level-ao {
 			regulator-name = "pm8150l_s5_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
@@ -631,7 +631,7 @@
 		pm8150l_s6_level_ao-parent-supply = <&VDD_MX_LEVEL_AO>;
 		proxy-supply = <&VDD_CX_MMCX_SUPPLY_LEVEL>;
 
-		VDD_CX_LEVEL: pm8150l_s6_level: regulator-pm8150l-s6-level {
+		pm8150l_s6_level: regulator-pm8150l-s6-level {
 			regulator-name = "pm8150l_s6_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
@@ -643,7 +643,7 @@
 			qcom,min-dropout-voltage-level = <(-1)>;
 		};
 
-		VDD_CX_LEVEL_AO: pm8150l_s6_level_ao: regulator-pm8150l-s6-level-ao {
+		pm8150l_s6_level_ao: regulator-pm8150l-s6-level-ao {
 			regulator-name = "pm8150l_s6_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
