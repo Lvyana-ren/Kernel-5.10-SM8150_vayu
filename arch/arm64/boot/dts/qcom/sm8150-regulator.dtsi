@@ -41,11 +41,11 @@
 			regulator-name = "pm8150_s1_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 	};
 
@@ -71,11 +71,11 @@
 			regulator-name = "pm8150_s3_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 
 	};
@@ -172,11 +172,11 @@
 			regulator-name = "pm8150_l4_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt =
-				<RPMH_REGULATOR_LEVEL_RETENTION>;
+				<RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt =
-				<RPMH_REGULATOR_LEVEL_MAX>;
+				<RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 	};
 
@@ -268,11 +268,11 @@
 			regulator-name = "pm8150_l8_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 	};
 
@@ -509,11 +509,11 @@
 			regulator-name = "pm8150l_s2_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 	};
 
@@ -529,40 +529,40 @@
 			regulator-name = "pm8150l_s4_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 
 		pm8150l_s4_level_ao: regulator-pm8150l-s4-level-ao {
 			regulator-name = "pm8150l_s4_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 		};
 
 		VDD_MX_MMCX_SUPPLY_LEVEL: regulator-pm8150l-s4-mmcx-sup-level {
 			regulator-name = "pm8150l_s4_mmcx_sup_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt =
-				<RPMH_REGULATOR_LEVEL_RETENTION>;
+				<RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt =
-				<RPMH_REGULATOR_LEVEL_MAX>;
+				<RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level =
-				<RPMH_REGULATOR_LEVEL_RETENTION>;
+				<RPMH_ARC_LEVEL_RETENTION>;
 		};
 
 		mx_cdev: mx-cdev-lvl {
 			compatible = "qcom,regulator-cooling-device";
 			regulator-cdev-supply = <&pm8150l_s4_level>;
-			regulator-levels = <RPMH_REGULATOR_LEVEL_NOM
-					RPMH_REGULATOR_LEVEL_OFF>;
+			regulator-levels = <RPMH_ARC_LEVEL_NOM
+					RPMH_ARC_LEVEL_OFF>;
 			#cooling-cells = <2>;
 		};
 	};
@@ -579,45 +579,45 @@
 			regulator-name = "pm8150l_s5_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 			qcom,min-dropout-voltage-level = <(-1)>;
 			qcom,proxy-consumer-enable;
 			qcom,proxy-consumer-voltage
-				= <RPMH_REGULATOR_LEVEL_TURBO
-				   RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_TURBO
+				   RPMH_ARC_LEVEL_MAX>;
 		};
 
 		pm8150l_s5_level_ao: regulator-pm8150l-s5-level-ao {
 			regulator-name = "pm8150l_s5_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 		};
 
 		regulator-pm8150l-s5-level-so {
 			regulator-name = "pm8150l_s5_level_so";
 			qcom,set = <RPMH_REGULATOR_SET_SLEEP>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+				= <RPMH_ARC_LEVEL_LOW_SVS>;
 		};
 
 		mm_cx_cdev: mm-cx-cdev-lvl {
 			compatible = "qcom,regulator-cooling-device";
 			regulator-cdev-supply = <&pm8150l_s5_level_AO>;
-			regulator-levels = <RPMH_REGULATOR_LEVEL_NOM
-					RPMH_REGULATOR_LEVEL_OFF>;
+			regulator-levels = <RPMH_ARC_LEVEL_NOM
+					RPMH_ARC_LEVEL_OFF>;
 			#cooling-cells = <2>;
 		};
 	};
@@ -635,11 +635,11 @@
 			regulator-name = "pm8150l_s6_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			qcom,min-dropout-voltage-level = <(-1)>;
 		};
 
@@ -647,11 +647,11 @@
 			regulator-name = "pm8150l_s6_level_ao";
 			qcom,set = <RPMH_REGULATOR_SET_ACTIVE>;
 			regulator-min-microvolt
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			regulator-max-microvolt
-				= <RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level
-				= <RPMH_REGULATOR_LEVEL_RETENTION>;
+				= <RPMH_ARC_LEVEL_RETENTION>;
 			qcom,min-dropout-voltage-level = <(-1)>;
 		};
 
@@ -659,15 +659,15 @@
 			regulator-name = "pm8150l_s6_mmcx_sup_level";
 			qcom,set = <RPMH_REGULATOR_SET_ALL>;
 			regulator-min-microvolt =
-				<RPMH_REGULATOR_LEVEL_MIN_SVS>;
+				<RPMH_ARC_LEVEL_MIN_SVS>;
 			regulator-max-microvolt =
-				<RPMH_REGULATOR_LEVEL_MAX>;
+				<RPMH_ARC_LEVEL_MAX>;
 			qcom,init-voltage-level =
-				<RPMH_REGULATOR_LEVEL_MIN_SVS>;
+				<RPMH_ARC_LEVEL_MIN_SVS>;
 			qcom,proxy-consumer-enable;
 			qcom,proxy-consumer-voltage
-				= <RPMH_REGULATOR_LEVEL_TURBO
-				   RPMH_REGULATOR_LEVEL_MAX>;
+				= <RPMH_ARC_LEVEL_TURBO
+				   RPMH_ARC_LEVEL_MAX>;
 		};
 
 	};
