@@ -173,7 +173,6 @@ struct rpmh_vreg;
  *				the bootloader.
  * @addr:			Base address of the regulator resource within
  *				an RPMh accelerator
- * @rpmh_client:		Handle used for rpmh communications
  * @lock:			Mutex lock used for locking between regulators
  *				common to a single aggregated resource
  * @regulator_type:		RPMh accelerator type for this regulator
@@ -1265,7 +1264,7 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 		aggr_vreg_err(aggr_vreg, "could not read ARC aux data, rc=%d\n", rc);
 		return rc;
 	}
-	if (len == 0) {else if (len == 0) {
+	if (len == 0) {
 		aggr_vreg_err(aggr_vreg, "ARC level mapping data missing in command db\n");
 		return -EINVAL;
 	} else if (len > RPMH_ARC_MAX_LEVELS * RPMH_ARC_LEVEL_SIZE) {
