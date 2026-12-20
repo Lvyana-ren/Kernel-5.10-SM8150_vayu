@@ -41,11 +41,20 @@
  * compatible is aligned with the Linux 5.10 qcom,sm8150-smmu-500 driver.
  */
 &soc {
-	apps_smmu: iommu@15000000 {
-		compatible = "qcom,sm8150-smmu-500", "arm,mmu-500";
-		reg = <0x0 0x15000000 0x0 0x100000>;
+	apps_smmu: apps-smmu@15000000 {
+		compatible = "qcom,qsmmu-v500";
+		reg = <0x0 0x15000000 0x0 0x100000>,
+		      <0x0 0x15182000 0x0 0x20>;
+		reg-names = "base", "tcu-base";
 		#iommu-cells = <2>;
+		qcom,skip-init;
+		qcom,use-3-lvl-tables;
+		qcom,disable-atos;
+		qcom,min-iova-align;
 		#global-interrupts = <1>;
+		#size-cells = <1>;
+		#address-cells = <1>;
+		ranges;
 		interrupts =
 			<GIC_SPI 65 IRQ_TYPE_LEVEL_HIGH>,
 			<GIC_SPI 97 IRQ_TYPE_LEVEL_HIGH>,
@@ -128,8 +137,19 @@
 			<GIC_SPI 407 IRQ_TYPE_LEVEL_HIGH>,
 			<GIC_SPI 408 IRQ_TYPE_LEVEL_HIGH>,
 			<GIC_SPI 409 IRQ_TYPE_LEVEL_HIGH>;
+		/*
+		 * Audio ADSP Stream IDs use 0x1800-0x1bff. Keep the
+		 * corresponding TBU in the tree so the QSMMUv500 driver
+		 * can register and manage the hardware block.
+		 */
+		adsp_tbu: adsp-tbu@1519d000 {
+			compatible = "qcom,qsmmuv500-tbu";
+			reg = <0x1519d000 0x1000>,
+			      <0x15182230 0x8>;
+			reg-names = "base", "status-reg";
+			qcom,stream-id-range = <0x1800 0x400>;
+		};
 	};
-
 	qcom,glink {
 		compatible = "qcom,glink";
 		#address-cells = <1>;
