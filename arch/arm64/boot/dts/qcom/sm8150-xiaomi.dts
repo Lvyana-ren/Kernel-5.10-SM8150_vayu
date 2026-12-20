@@ -12,6 +12,8 @@
 
 /dts-v1/;
 
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
 #include "sm8150.dtsi"
 #include "sm8150-regulator.dtsi"
 #include "sm8150-vayu-pinctrl.dtsi"
@@ -30,4 +32,172 @@
 	compatible = "qcom,sm8150";
 	qcom,pmic-name = "PM8150";
 	qcom,board-id = <0 0>;
+};
+
+
+/*
+ * SM8150 platform dependencies used by the downstream PMIC/audio blocks.
+ * The SMMU register base and IRQ map follow the Xen SM8150 donor; the
+ * compatible is aligned with the Linux 5.10 qcom,sm8150-smmu-500 driver.
+ */
+&soc {
+	apps_smmu: iommu@15000000 {
+		compatible = "qcom,sm8150-smmu-500", "arm,mmu-500";
+		reg = <0x0 0x15000000 0x0 0x100000>;
+		#iommu-cells = <2>;
+		#global-interrupts = <1>;
+		interrupts =
+			<GIC_SPI 65 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 97 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 99 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 104 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 105 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 108 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 109 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 110 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 111 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 112 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 113 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 114 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 115 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 116 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 117 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 118 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 181 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 182 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 183 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 184 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 185 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 186 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 187 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 188 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 189 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 190 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 191 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 192 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 315 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 316 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 317 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 318 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 319 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 320 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 321 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 322 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 323 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 324 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 325 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 326 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 327 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 328 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 329 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 330 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 331 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 332 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 333 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 334 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 335 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 336 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 337 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 338 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 339 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 340 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 341 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 342 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 343 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 344 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 345 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 395 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 396 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 397 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 398 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 399 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 400 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 401 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 402 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 403 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 404 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 405 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 406 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 407 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 408 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 409 IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	qcom,glink {
+		compatible = "qcom,glink";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		glink_spi_xprt_wdsp: wdsp {
+			transport = "spi";
+			tx-descriptors = <0x12000 0x12004>;
+			rx-descriptors = <0x1200c 0x12010>;
+			label = "wdsp";
+			qcom,glink-label = "wdsp";
+
+			qcom,wdsp_ctrl {
+				qcom,glink-channels = "g_glink_ctrl";
+				qcom,intents = <0x400 1>;
+			};
+
+			qcom,wdsp_ild {
+				qcom,glink-channels = "g_glink_persistent_data_ild";
+			};
+
+			qcom,wdsp_nild {
+				qcom,glink-channels = "g_glink_persistent_data_nild";
+			};
+
+			qcom,wdsp_data {
+				qcom,glink-channels = "g_glink_audio_data";
+				qcom,intents = <0x1000 2>;
+			};
+
+			qcom,diag_data {
+				qcom,glink-channels = "DIAG_DATA";
+				qcom,intents = <0x4000 2>;
+			};
+
+			qcom,diag_ctrl {
+				qcom,glink-channels = "DIAG_CTRL";
+				qcom,intents = <0x4000 1>;
+			};
+
+			qcom,diag_cmd {
+				qcom,glink-channels = "DIAG_CMD";
+				qcom,intents = <0x4000 1>;
+			};
+		};
+	};
+
+	ext_disp: qcom,msm-ext-disp {
+		compatible = "qcom,msm-ext-disp";
+
+		ext_disp_audio_codec: qcom,msm-ext-disp-audio-codec-rx {
+			compatible = "qcom,msm-ext-disp-audio-codec-rx";
+		};
+	};
+};
+
+/*
+ * Charger regulator nodes referenced by the PM8150B USB-PD PHY.
+ * Kept separate from the larger downstream PMIC overlay so this base DTB
+ * does not pull in USB/DP overlay dependencies that are not defined here.
+ */
+&pm8150b_charger {
+	smb5_vconn: qcom,smb5-vconn {
+		regulator-name = "smb5-vconn";
+	};
+
+	smb5_vbus: qcom,smb5-vbus {
+		regulator-name = "smb5-vbus";
+	};
 };
