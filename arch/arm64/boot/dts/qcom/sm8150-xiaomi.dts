@@ -38,7 +38,7 @@
 /*
  * SM8150 platform dependencies used by the downstream PMIC/audio blocks.
  * The SMMU register base and IRQ map follow the Xen SM8150 donor; the
- * compatible is aligned with the Linux 5.10 qcom,sm8150-smmu-500 driver.
+ * Keep the native QSMMUv500 TCU/TBU binding supported by Linux 5.10.
  */
 &soc {
 	apps_smmu: apps-smmu@15000000 {
