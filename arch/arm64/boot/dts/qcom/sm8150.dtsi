@@ -441,6 +441,26 @@
 				#size-cells = <0>;
 				status = "okay";
 			};
+
+			/*
+			 * QUPv3 SE1 is used by the vayu IR LED (ir-spi).
+			 * Keep it disabled in the base tree; the vayu board
+			 * overlay enables it and supplies the IR LED child.
+			 */
+			qupv3_se1_spi: spi@884000 {
+				compatible = "qcom,geni-spi";
+				reg = <0x0 0x00884000 0x0 0x4000>;
+				clock-names = "se";
+				clocks = <&gcc GCC_QUPV3_WRAP0_S1_CLK>;
+				pinctrl-names = "default", "sleep";
+				pinctrl-0 = <&qupv3_se1_spi_active>;
+				pinctrl-1 = <&qupv3_se1_spi_sleep>;
+				interrupts = <GIC_SPI 602 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				spi-max-frequency = <50000000>;
+				status = "disabled";
+			};
 		};
 
 		qupv3_id_1: geniqup@ac0000 {
