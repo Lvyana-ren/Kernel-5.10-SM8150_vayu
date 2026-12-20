@@ -204,6 +204,7 @@ source "drivers/thunderbolt/Kconfig"
 
 source "drivers/android/Kconfig"
 
+source "drivers/gpu/Kconfig"
 source "drivers/gpu/trace/Kconfig"
 
 source "drivers/nvdimm/Kconfig"

@@ -9,6 +9,8 @@
 #include <linux/delay.h>
 #include <linux/export.h>
 #include <linux/clk-provider.h>
+#include <linux/clk.h>
+#include <linux/clk/qcom.h>
 #include <linux/regmap.h>
 
 #include "clk-branch.h"
@@ -138,6 +140,64 @@ static void clk_branch2_disable(struct clk_hw *hw)
 {
 	clk_branch_toggle(hw, false, clk_branch2_check_halt);
 }
+
+
+/*
+ * Configure the retention bits in the GPU branch clock CBCR. The SM8150
+ * GPUCC uses clk_branch2_ops for these clocks.
+ */
+static int clk_branch2_set_flags(struct clk_hw *hw, unsigned long flags)
+{
+	struct clk_branch *br = to_clk_branch(hw);
+	u32 val = 0, mask;
+	int ret;
+
+	switch (flags) {
+	case CLKFLAG_PERIPH_OFF_SET:
+		val = mask = BIT(12);
+		break;
+	case CLKFLAG_PERIPH_OFF_CLEAR:
+		mask = BIT(12);
+		break;
+	case CLKFLAG_RETAIN_PERIPH:
+		val = mask = BIT(13);
+		break;
+	case CLKFLAG_NORETAIN_PERIPH:
+		mask = BIT(13);
+		break;
+	case CLKFLAG_RETAIN_MEM:
+		val = mask = BIT(14);
+		break;
+	case CLKFLAG_NORETAIN_MEM:
+		mask = BIT(14);
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	ret = regmap_update_bits(br->clkr.regmap, br->halt_reg, mask, val);
+	mb();
+	udelay(1);
+
+	return ret;
+}
+
+int qcom_clk_set_flags(struct clk *clk, unsigned long flags)
+{
+	struct clk_hw *hw;
+
+	if (IS_ERR_OR_NULL(clk))
+		return 0;
+
+	hw = __clk_get_hw(clk);
+	if (IS_ERR_OR_NULL(hw) || !hw->init ||
+	    hw->init->ops != &clk_branch2_ops)
+		return -EINVAL;
+
+	return clk_branch2_set_flags(hw, flags);
+}
+EXPORT_SYMBOL_GPL(qcom_clk_set_flags);
+
 
 const struct clk_ops clk_branch2_ops = {
 	.enable = clk_branch2_enable,

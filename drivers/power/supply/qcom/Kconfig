@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_PMIC_VOTER
+	bool "Qualcomm PMIC voter framework"
+	depends on POWER_SUPPLY
+	help
+	  Enable the Qualcomm PMIC voter framework used by downstream charger
+	  policy drivers to arbitrate current, voltage and enable votes.
+	  This framework is staged for Xiaomi vayu charge-policy integration.
