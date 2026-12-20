@@ -111,3 +111,101 @@
 		};
 	};
 };
+
+
+/*
+ * Audio/USB-C pin states ported from the Xen SM8150 pinctrl definition.
+ * GPIO assignments are retained from the SM8150 donor; only the required
+ * states are carried into the Linux 5.10 vayu base tree.
+ */
+&tlmm {
+	wcd9xxx_intr {
+		wcd_intr_default: wcd_intr_default {
+			mux {
+				pins = "gpio123";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio123";
+				drive-strength = <2>;
+				bias-pull-down;
+				input-enable;
+			};
+		};
+	};
+
+	cdc_reset_ctrl {
+		cdc_reset_sleep: cdc_reset_sleep {
+			mux {
+				pins = "gpio143";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio143";
+				drive-strength = <2>;
+				bias-disable;
+				output-low;
+			};
+		};
+
+		cdc_reset_active: cdc_reset_active {
+			mux {
+				pins = "gpio143";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio143";
+				drive-strength = <8>;
+				bias-pull-down;
+				output-high;
+			};
+		};
+	};
+
+	quin_mi2s_mclk {
+		quin_mi2s_mclk_sleep: quin_mi2s_mclk_sleep {
+			mux {
+				pins = "gpio148";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio148";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+
+		quin_mi2s_mclk_active: quin_mi2s_mclk_active {
+			mux {
+				pins = "gpio148";
+				function = "spkr_i2s";
+			};
+
+			config {
+				pins = "gpio148";
+				drive-strength = <8>;
+				bias-disable;
+			};
+		};
+	};
+
+	fsa_usbc_ana_en_n@100 {
+		fsa_usbc_ana_en: fsa_usbc_ana_en {
+			mux {
+				pins = "gpio100";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio100";
+				drive-strength = <2>;
+				bias-disable;
+				output-low;
+			};
+		};
+	};
+};
