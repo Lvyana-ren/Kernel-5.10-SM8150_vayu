@@ -1268,11 +1268,11 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 		aggr_vreg_err(aggr_vreg, "ARC level mapping data missing in command db\n");
 		return -EINVAL;
 	} else if (len > RPMH_ARC_MAX_LEVELS * RPMH_ARC_LEVEL_SIZE) {
-		aggr_vreg_err(aggr_vreg, "more ARC levels defined than allowed: %d > %d\n",
+		aggr_vreg_err(aggr_vreg, "more ARC levels defined than allowed: %zu > %d\n",
 			len, RPMH_ARC_MAX_LEVELS * RPMH_ARC_LEVEL_SIZE);
 		return -EINVAL;
 	} else if (len % RPMH_ARC_LEVEL_SIZE) {
-		aggr_vreg_err(aggr_vreg, "invalid ARC aux data size: %d\n",
+		aggr_vreg_err(aggr_vreg, "invalid ARC aux data size: %zu\n",
 			len);
 		return -EINVAL;
 	}
