@@ -69,7 +69,7 @@
 			qcom,num-clkdivs = <2>;
 			clock-output-names = "pm8150_div_clk1",
 						"pm8150_div_clk2";
-			clocks = <&clock_rpmh RPMH_CXO_CLK>;
+			clocks = <&rpmhcc RPMH_CXO_CLK>;
 			clock-names = "xo";
 		};
 
