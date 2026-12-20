@@ -209,3 +209,31 @@
 		};
 	};
 };
+
+/* QUPv3 SE1 SPI pin states for the vayu IR LED interface. */
+&tlmm {
+	qupv3_se1_spi_pins: qupv3_se1_spi_pins {
+		qupv3_se1_spi_active: qupv3_se1_spi_active {
+			mux {
+				pins = "gpio114", "gpio115", "gpio116", "gpio117";
+				function = "qup1";
+			};
+			config {
+				pins = "gpio114", "gpio115", "gpio116", "gpio117";
+				drive-strength = <6>;
+				bias-disable;
+			};
+		};
+		qupv3_se1_spi_sleep: qupv3_se1_spi_sleep {
+			mux {
+				pins = "gpio114", "gpio115", "gpio116", "gpio117";
+				function = "gpio";
+			};
+			config {
+				pins = "gpio114", "gpio115", "gpio116", "gpio117";
+				drive-strength = <6>;
+				bias-disable;
+			};
+		};
+	};
+};
