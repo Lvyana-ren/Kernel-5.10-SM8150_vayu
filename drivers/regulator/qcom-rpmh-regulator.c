@@ -223,7 +223,6 @@ struct rpmh_aggr_vreg {
 	struct device			*dev;
 	const char			*resource_name;
 	u32				addr;
-	struct rpmh_client		*rpmh_client;
 	struct mutex			lock;
 	enum rpmh_regulator_type	regulator_type;
 	enum rpmh_regulator_hw_type	regulator_hw_type;
@@ -481,7 +480,6 @@ static const char *const rpmh_regulator_state_names[] = {
 	[RPMH_SLEEP_STATE]		= "sleep ",
 	[RPMH_WAKE_ONLY_STATE]		= "wake  ",
 	[RPMH_ACTIVE_ONLY_STATE]	= "active",
-	[RPMH_AWAKE_STATE]		= "awake ",
 };
 
 static const char *const rpmh_regulator_vrm_param_names[] = {
@@ -727,7 +725,7 @@ rpmh_regulator_send_aggregate_requests(struct rpmh_vreg *vreg)
 
 		/* Send the rpmh command if any register values differ. */
 		if (j > 0) {
-			rc = rpmh_write_async(aggr_vreg->rpmh_client,
+			rc = rpmh_write_async(aggr_vreg->dev,
 					RPMH_SLEEP_STATE, cmd, j);
 			if (rc) {
 				aggr_vreg_err(aggr_vreg, "sleep state rpmh_write_async() failed, rc=%d\n",
@@ -773,7 +771,7 @@ rpmh_regulator_send_aggregate_requests(struct rpmh_vreg *vreg)
 	if (j > 0) {
 		if (sleep_set_differs && !aggr_vreg->use_awake_state) {
 			state = RPMH_WAKE_ONLY_STATE;
-			rc = rpmh_write_async(aggr_vreg->rpmh_client, state,
+			rc = rpmh_write_async(aggr_vreg->dev, state,
 						cmd, j);
 			if (rc) {
 				aggr_vreg_err(aggr_vreg, "%s state rpmh_write_async() failed, rc=%d\n",
@@ -784,12 +782,12 @@ rpmh_regulator_send_aggregate_requests(struct rpmh_vreg *vreg)
 				&aggr_vreg->aggr_req_active, sent_mask, state);
 		}
 
-		state = aggr_vreg->use_awake_state ? RPMH_AWAKE_STATE
+		state = aggr_vreg->use_awake_state ? RPMH_ACTIVE_ONLY_STATE
 					  : RPMH_ACTIVE_ONLY_STATE;
 		if (wait_for_ack)
-			rc = rpmh_write(aggr_vreg->rpmh_client, state, cmd, j);
+			rc = rpmh_write(aggr_vreg->dev, state, cmd, j);
 		else
-			rc = rpmh_write_async(aggr_vreg->rpmh_client, state,
+			rc = rpmh_write_async(aggr_vreg->dev, state,
 						cmd, j);
 		if (rc) {
 			aggr_vreg_err(aggr_vreg, "%s state rpmh_write() failed, rc=%d\n",
@@ -1257,10 +1255,16 @@ static const struct regulator_ops *rpmh_regulator_ops[] = {
 static int
 rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 {
-	int i, j, len, rc;
-	u8 *buf;
+	int i, j, rc;
+	size_t len;
+	const u8 *buf;
 
-	len = cmd_db_get_aux_data_len(aggr_vreg->resource_name);
+	buf = cmd_db_read_aux_data(aggr_vreg->resource_name, &len);
+	if (IS_ERR(buf)) {
+		rc = PTR_ERR(buf);
+		aggr_vreg_err(aggr_vreg, "could not read ARC aux data, rc=%d\\n", rc);
+		return rc;
+	}
 	if (len < 0) {
 		aggr_vreg_err(aggr_vreg, "could not get ARC aux data len, rc=%d\n",
 			len);
@@ -1277,23 +1281,6 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 			len);
 		return -EINVAL;
 	}
-
-	buf = kzalloc(len, GFP_KERNEL);
-	if (!buf)
-		return -ENOMEM;
-
-	rc = cmd_db_get_aux_data(aggr_vreg->resource_name, buf, len);
-	if (rc < 0) {
-		aggr_vreg_err(aggr_vreg, "could not retrieve ARC aux data, rc=%d\n",
-			rc);
-		goto done;
-	} else if (rc != len) {
-		aggr_vreg_err(aggr_vreg, "could not retrieve all ARC aux data, %d != %d\n",
-			rc, len);
-		rc = -EINVAL;
-		goto done;
-	}
-	rc = 0;
 
 	aggr_vreg->level_count = len / RPMH_ARC_LEVEL_SIZE;
 
@@ -1317,9 +1304,7 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 				i, aggr_vreg->level[i]);
 	}
 
-done:
-	kfree(buf);
-	return rc;
+return rc;
 }
 
 /**
@@ -1887,14 +1872,14 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 		return rc;
 	}
 
-	aggr_vreg->addr = cmd_db_get_addr(aggr_vreg->resource_name);
+	aggr_vreg->addr = cmd_db_read_addr(aggr_vreg->resource_name);
 	if (!aggr_vreg->addr) {
 		aggr_vreg_err(aggr_vreg, "could not find RPMh address for resource\n");
 		return -ENODEV;
 	}
 
-	sid = cmd_db_get_slave_id(aggr_vreg->resource_name);
-	if (sid < 0) {
+	sid = cmd_db_read_slave_id(aggr_vreg->resource_name);
+	if (sid == CMD_DB_HW_INVALID) {
 		aggr_vreg_err(aggr_vreg, "could not find RPMh slave id for resource, rc=%d\n",
 			sid);
 		return sid;
@@ -1917,9 +1902,9 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
-	aggr_vreg->rpmh_client = rpmh_get_byindex(pdev, 0);
-	if (IS_ERR(aggr_vreg->rpmh_client)) {
-		rc = PTR_ERR(aggr_vreg->rpmh_client);
+	aggr_vreg->dev = rpmh_get_byindex(pdev, 0);
+	if (IS_ERR(aggr_vreg->dev)) {
+		rc = PTR_ERR(aggr_vreg->dev);
 		if (rc != -EPROBE_DEFER)
 			aggr_vreg_err(aggr_vreg, "failed to request RPMh client, rc=%d\n",
 				rc);
@@ -1931,14 +1916,14 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 		if (rc) {
 			aggr_vreg_err(aggr_vreg, "could not load arc level mapping, rc=%d\n",
 				rc);
-			goto free_client;
+			return rc;
 		}
 	} else if (aggr_vreg->regulator_type == RPMH_REGULATOR_TYPE_VRM) {
 		rc = rpmh_regulator_parse_vrm_modes(aggr_vreg);
 		if (rc) {
 			aggr_vreg_err(aggr_vreg, "could not parse vrm mode mapping, rc=%d\n",
 				rc);
-			goto free_client;
+			return rc;
 		}
 	}
 
@@ -1949,7 +1934,7 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 	if (rc) {
 		aggr_vreg_err(aggr_vreg, "failed to allocate regulator subnode array, rc=%d\n",
 			rc);
-		goto free_client;
+		return rc;
 	}
 
 	for (i = 0; i < aggr_vreg->vreg_count; i++) {
@@ -1958,7 +1943,7 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 			pr_err("unable to initialize rpmh-regulator vreg %s for resource %s, rc=%d\n",
 				aggr_vreg->vreg[i].rdesc.name,
 				aggr_vreg->resource_name, rc);
-			goto free_client;
+			return rc;
 		}
 	}
 
@@ -1970,7 +1955,7 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 			aggr_vreg_err(aggr_vreg, "error while sending default request, rc=%d\n",
 				rc);
 			mutex_unlock(&aggr_vreg->lock);
-			goto free_client;
+			return rc;
 		}
 		mutex_unlock(&aggr_vreg->lock);
 	}
@@ -1988,17 +1973,12 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 
 	return rc;
 
-free_client:
-	rpmh_release(aggr_vreg->rpmh_client);
-
 	return rc;
 }
 
 static int rpmh_regulator_remove(struct platform_device *pdev)
 {
 	struct rpmh_aggr_vreg *aggr_vreg = platform_get_drvdata(pdev);
-
-	rpmh_release(aggr_vreg->rpmh_client);
 
 	return 0;
 }
