@@ -1262,14 +1262,10 @@ rpmh_regulator_load_arc_level_mapping(struct rpmh_aggr_vreg *aggr_vreg)
 	buf = cmd_db_read_aux_data(aggr_vreg->resource_name, &len);
 	if (IS_ERR(buf)) {
 		rc = PTR_ERR(buf);
-		aggr_vreg_err(aggr_vreg, "could not read ARC aux data, rc=%d\\n", rc);
+		aggr_vreg_err(aggr_vreg, "could not read ARC aux data, rc=%d\n", rc);
 		return rc;
 	}
-	if (len < 0) {
-		aggr_vreg_err(aggr_vreg, "could not get ARC aux data len, rc=%d\n",
-			len);
-		return len;
-	} else if (len == 0) {
+	if (len == 0) {else if (len == 0) {
 		aggr_vreg_err(aggr_vreg, "ARC level mapping data missing in command db\n");
 		return -EINVAL;
 	} else if (len > RPMH_ARC_MAX_LEVELS * RPMH_ARC_LEVEL_SIZE) {
@@ -1902,14 +1898,6 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
-	aggr_vreg->dev = rpmh_get_byindex(pdev, 0);
-	if (IS_ERR(aggr_vreg->dev)) {
-		rc = PTR_ERR(aggr_vreg->dev);
-		if (rc != -EPROBE_DEFER)
-			aggr_vreg_err(aggr_vreg, "failed to request RPMh client, rc=%d\n",
-				rc);
-		return rc;
-	}
 
 	if (aggr_vreg->regulator_type == RPMH_REGULATOR_TYPE_ARC) {
 		rc = rpmh_regulator_load_arc_level_mapping(aggr_vreg);
@@ -1972,14 +1960,10 @@ static int rpmh_regulator_probe(struct platform_device *pdev)
 					? "VRM" : "XOB"));
 
 	return rc;
-
-	return rc;
 }
 
 static int rpmh_regulator_remove(struct platform_device *pdev)
 {
-	struct rpmh_aggr_vreg *aggr_vreg = platform_get_drvdata(pdev);
-
 	return 0;
 }
 
